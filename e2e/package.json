@@ -1,0 +1,16 @@
+{
+  "name": "gonullu-akademi-e2e",
+  "private": true,
+  "description": "Playwright ile uçtan uca, erişilebilirlik ve performans betikleri",
+  "scripts": {
+    "gezinti": "node gezinti.cjs",
+    "akislar": "node akislar.cjs",
+    "mobil": "node mobil.cjs",
+    "erisilebilirlik": "node axe.cjs",
+    "performans": "node perf.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "playwright": "^1.50.0"
+  }
+}

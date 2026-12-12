@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /ogrenci
+Disallow: /egitmen
+Disallow: /bagisci
+Disallow: /kurum
+Disallow: /etut

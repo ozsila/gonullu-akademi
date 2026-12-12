@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+server/.env
+server/uploads/
+yedekler/*
+!yedekler/.gitkeep
+e2e/ss/
+*.log

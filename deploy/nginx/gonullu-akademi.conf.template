@@ -1,0 +1,105 @@
+# Gönüllü Akademi – Nginx (nginx:alpine şablonu; ${ALAN_ADI} docker-compose ortamından gelir)
+# TLS 1.3 zorunlu, HSTS, sıkı CSP, WebSocket (Socket.io) vekili, gizli yüklemeler asla sunulmaz.
+
+limit_req_zone $binary_remote_addr zone=api_sinir:10m rate=20r/s;
+map $http_upgrade $baglanti_yukseltme { default upgrade; '' close; }
+
+upstream api { server api:4000; keepalive 32; }
+
+server {
+    listen 80;
+    server_name ${ALAN_ADI};
+    # Let's Encrypt doğrulaması
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${ALAN_ADI};
+
+    ssl_certificate     /etc/letsencrypt/live/${ALAN_ADI}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${ALAN_ADI}/privkey.pem;
+    ssl_protocols TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+    ssl_stapling on;
+    ssl_stapling_verify on;
+
+    server_tokens off;
+    client_max_body_size 26m;   # kitap ilanı: kapak + 5 iç sayfa × 5 MB
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' wss://${ALAN_ADI}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    root /usr/share/nginx/html;
+
+    # Derlenmiş varlıklar (dosya adı içerik özetli) – uzun süreli önbellek
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    # REST API
+    location /api/ {
+        limit_req zone=api_sinir burst=60 nodelay;
+        proxy_pass http://api;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 60s;
+    }
+
+    # Socket.io (canlı etüt, bildirim, sohbet) – WebSocket yükseltmesi
+    location /socket.io/ {
+        proxy_pass http://api;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $baglanti_yukseltme;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 120s;
+        proxy_buffering off;
+    }
+
+    # Yalnızca onaylı kitap görselleri herkese açıktır (salt okunur birim)
+    location /uploads/kitaplar/ {
+        alias /srv/uploads/kitaplar/;
+        expires 7d;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Content-Security-Policy "default-src 'none'; img-src 'self'" always;
+        location ~ \.(?!(jpe?g|png|webp|svg)$)[^.]+$ { return 404; }
+    }
+    # Eğitmen belgeleri ve tahta kayıtları (uploads/ozel) ASLA statik sunulmaz
+    location /uploads/ { return 404; }
+
+    # Tek sayfa uygulama yönlendirmesi
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache" always;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' wss://${ALAN_ADI}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+    }
+}
