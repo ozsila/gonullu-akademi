@@ -5,24 +5,40 @@
       "label": "Sunucu (API)",
       "type": "shell",
       "command": "npm run dev",
-      "options": { "cwd": "${workspaceFolder}/server" },
+      "options": {
+        "cwd": "${workspaceFolder}/server"
+      },
       "isBackground": true,
-      "problemMatcher": []
+      "problemMatcher": [],
+      "windows": {
+        "command": "npm.cmd run dev"
+      }
     },
     {
       "label": "Site (React)",
       "type": "shell",
       "command": "npm run dev",
-      "options": { "cwd": "${workspaceFolder}/client" },
+      "options": {
+        "cwd": "${workspaceFolder}/client"
+      },
       "isBackground": true,
-      "problemMatcher": []
+      "problemMatcher": [],
+      "windows": {
+        "command": "npm.cmd run dev"
+      }
     },
     {
       "label": "Gönüllü Akademi'yi başlat",
-      "dependsOn": ["Sunucu (API)", "Site (React)"],
+      "dependsOn": [
+        "Sunucu (API)",
+        "Site (React)"
+      ],
       "dependsOrder": "parallel",
       "problemMatcher": [],
-      "group": { "kind": "build", "isDefault": true }
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
     }
   ]
 }
