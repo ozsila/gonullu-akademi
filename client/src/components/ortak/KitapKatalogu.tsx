@@ -19,7 +19,7 @@ function FiltreGrubu({ baslik, secenekler, secili, degistir }: { baslik: string;
       <div className="space-y-2.5">
         {secenekler.map(([deger, etiket]) => (
           <label key={deger} className="flex cursor-pointer items-center gap-2.5 text-sm text-metin">
-            <input type="checkbox" className="h-4 w-4 rounded border-kenar accent-[#1677C8]" checked={secili.includes(deger)} onChange={(e) => degistir(e.target.checked ? [...secili, deger] : secili.filter((x) => x !== deger))} />
+            <input type="checkbox" className="h-4 w-4 rounded border-kenar accent-[#7C3AED]" checked={secili.includes(deger)} onChange={(e) => degistir(e.target.checked ? [...secili, deger] : secili.filter((x) => x !== deger))} />
             {etiket}
           </label>
         ))}

@@ -21,5 +21,5 @@ export function TahtaOnizleme({ cizimler }: { cizimler: Cizim[] }) {
     if (kap.current) ro.observe(kap.current);
     return () => ro.disconnect();
   }, [cizimler]);
-  return <div ref={kap} className="overflow-hidden rounded-xl border border-kenar bg-white"><canvas ref={tuval} role="img" aria-label={`Kaydedilmiş beyaz tahta, ${cizimler.length} çizim`} /></div>;
+  return <div ref={kap} className="overflow-hidden rounded-xl border border-kenar bg-[#ffffff]"><canvas ref={tuval} role="img" aria-label={`Kaydedilmiş beyaz tahta, ${cizimler.length} çizim`} /></div>;
 }

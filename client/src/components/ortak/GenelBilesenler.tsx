@@ -7,7 +7,7 @@ export function Bolum({ id, ust, baslik, aciklama, children, className, ortali =
     <section id={id} aria-labelledby={id ? `${id}-baslik` : undefined} className={cx('py-16 sm:py-20', className)}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className={cx('mb-10 max-w-3xl', ortali && 'mx-auto text-center')}>
-          {ust && <p className={cx('mb-2 text-sm font-bold uppercase tracking-wider', koyu ? 'text-[#9CC9F0]' : 'text-birincil-koyu')}>{ust}</p>}
+          {ust && <p className={cx('mb-2 text-sm font-bold uppercase tracking-wider', koyu ? 'text-[#C9B6F7]' : 'text-birincil-koyu')}>{ust}</p>}
           <h2 id={id ? `${id}-baslik` : undefined} className={cx('text-3xl font-extrabold tracking-tight sm:text-4xl', koyu ? 'text-white' : 'text-lacivert')}>{baslik}</h2>
           {aciklama && <p className={cx('mt-4 text-base leading-relaxed sm:text-lg', koyu ? 'text-white/85' : 'text-soluk')}>{aciklama}</p>}
         </div>
@@ -23,7 +23,7 @@ export function SayfaKahramani({ ust, baslik, aciklama, children }: { ust?: stri
       <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/5" aria-hidden />
       <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-white/5" aria-hidden />
       <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        {ust && <p className="mb-3 text-sm font-bold uppercase tracking-wider text-[#9CC9F0]">{ust}</p>}
+        {ust && <p className="mb-3 text-sm font-bold uppercase tracking-wider text-[#C9B6F7]">{ust}</p>}
         <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">{baslik}</h1>
         {aciklama && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/90">{aciklama}</p>}
         {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}

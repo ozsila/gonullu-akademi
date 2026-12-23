@@ -9,6 +9,38 @@
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
   body { font-feature-settings: 'cv11', 'ss01'; }
-  :focus-visible { outline-color: #1677C8; }
+  :focus-visible { outline-color: #7C3AED; }
   input[type='search']::-webkit-search-cancel-button { cursor: pointer; }
 }
+
+/* ---------- Koyu mod (gece moru) ---------- */
+.dark { color-scheme: dark; }
+.dark body { background: #1E1A26; color: #E4DEEC; }
+
+/* Zeminler (beyaz tahta tuvali beyaz kalır) */
+.dark .bg-zemin, .dark .bg-zemin\/50, .dark .bg-zemin\/60, .dark .disabled\:bg-zemin:disabled { background-color: #1E1A26; }
+.dark .bg-white:not(canvas) { background-color: #2A2436; }
+.dark .bg-white\/95, .dark .supports-\[backdrop-filter\]\:bg-white\/85 { background-color: rgb(42 36 54 / .94); }
+.dark .bg-acikmavi, .dark .bg-acikmavi\/30, .dark .bg-acikmavi\/40, .dark .bg-kenar,
+.dark .bg-\[\#E9DFFD\], .dark .bg-\[\#ECE7F5\] { background-color: #372C4C; }
+.dark .bg-basari-zemin, .dark .bg-basari-zemin\/50, .dark .bg-\[\#E3F6EC\] { background-color: #173A2C; }
+.dark .bg-uyari-zemin, .dark .bg-\[\#FFF4DB\], .dark .bg-\[\#FFF8E6\], .dark .bg-\[\#FFFBF0\] { background-color: #3D3118; }
+.dark .bg-hata-zemin, .dark .bg-hata-zemin\/40, .dark .bg-\[\#FDECEC\], .dark .bg-\[\#FDF2F2\] { background-color: #43212A; }
+
+/* Yazılar */
+.dark .text-lacivert { color: #E9DDF7; }
+.dark .text-metin { color: #E4DEEC; }
+.dark .text-soluk { color: #B3A9C2; }
+.dark .text-birincil, .dark .text-birincil-koyu, .dark .hover\:text-birincil:hover,
+.dark .hover\:text-birincil-koyu:hover { color: #C4A8FF; }
+.dark .text-basari-metin { color: #7FD3AE; }
+.dark .text-uyari-metin { color: #F2CC7A; }
+.dark .text-hata-metin { color: #FF9C9C; }
+.dark .hover\:text-lacivert:hover { color: #E9DDF7; }
+
+/* Kenarlıklar ve üzerine gelme */
+.dark .border-kenar, .dark .border-kenar\/80, .dark .divide-kenar > * { border-color: #433A54; }
+.dark .hover\:bg-zemin:hover, .dark .hover\:bg-acikmavi:hover, .dark .hover\:bg-white:hover { background-color: #43365C; }
+
+/* Dokunma rengi (soft sarı) koyu modda da geçerli */
+.dark button:active.active\:bg-\[\#F6E3A1\], .dark a:active.active\:bg-\[\#F6E3A1\] { background-color: #F6E3A1; color: #2A1450; }

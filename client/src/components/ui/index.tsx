@@ -12,13 +12,13 @@ export { cx };
 // ------------------------------------------------------------------ BUTON
 type Varyant = 'birincil' | 'ikincil' | 'cerceve' | 'hayalet' | 'tehlike' | 'basari' | 'beyaz';
 const VARYANT: Record<Varyant, string> = {
-  birincil: 'bg-birincil text-white hover:bg-birincil-koyu shadow-sm',
-  ikincil: 'bg-acikmavi text-lacivert hover:bg-[#DCEBFA]',
-  cerceve: 'border border-kenar bg-white text-metin hover:border-birincil hover:text-birincil',
-  hayalet: 'text-metin hover:bg-acikmavi',
+  birincil: 'bg-birincil text-white hover:bg-birincil-koyu active:bg-[#F6E3A1] active:text-lacivert-koyu shadow-sm',
+  ikincil: 'bg-acikmavi text-lacivert hover:bg-[#E9DFFD] active:bg-[#F6E3A1] active:text-lacivert-koyu',
+  cerceve: 'border border-kenar bg-white text-metin hover:border-birincil hover:text-birincil active:border-[#E5C96B] active:bg-[#F6E3A1] active:text-lacivert-koyu',
+  hayalet: 'text-metin hover:bg-acikmavi active:bg-[#F6E3A1] active:text-lacivert-koyu',
   tehlike: 'bg-hata-buton text-white hover:bg-[#A93434]',
   basari: 'bg-basari-metin text-white hover:bg-[#095E3C]',
-  beyaz: 'bg-white text-lacivert hover:bg-acikmavi shadow-sm',
+  beyaz: 'bg-white text-lacivert hover:bg-acikmavi active:bg-[#F6E3A1] active:text-lacivert-koyu shadow-sm',
 };
 const BOYUT = { sm: 'h-9 px-3 text-sm gap-1.5', md: 'h-11 px-4 text-sm gap-2', lg: 'h-12 px-6 text-base gap-2' };
 
@@ -26,7 +26,7 @@ type ButonProps = ButtonHTMLAttributes<HTMLButtonElement> & { varyant?: Varyant;
 export const Buton = forwardRef<HTMLButtonElement, ButonProps>(function Buton(
   { varyant = 'birincil', boyut = 'md', yukleniyor, ikon: Ikon, to, tamGenislik, className, children, disabled, type = 'button', ...p }, ref,
 ) {
-  const sinif = cx('inline-flex select-none items-center justify-center rounded-xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-birincil focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60', VARYANT[varyant], BOYUT[boyut], tamGenislik && 'w-full', className);
+  const sinif = cx('inline-flex select-none items-center justify-center rounded-full font-semibold transition-all duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-birincil focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60', VARYANT[varyant], BOYUT[boyut], tamGenislik && 'w-full', className);
   const ic = (<>{yukleniyor ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : Ikon && <Ikon className="h-4 w-4 shrink-0" aria-hidden />}{children}</>);
   if (to) return <Link to={to} className={sinif}>{ic}</Link>;
   return <button ref={ref} type={type} className={sinif} disabled={disabled || yukleniyor} aria-busy={yukleniyor || undefined} {...p}>{ic}</button>;
@@ -91,7 +91,7 @@ export function OnayKutusu({ etiket, hata, className, ...p }: InputHTMLAttribute
   return (
     <div className={className}>
       <label htmlFor={id} className="flex cursor-pointer items-start gap-2.5 text-sm text-metin">
-        <input id={id} type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 rounded border-kenar text-birincil accent-[#1677C8] focus:ring-birincil" aria-invalid={hata ? true : undefined} aria-describedby={hata ? `${id}-h` : undefined} {...p} />
+        <input id={id} type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 rounded border-kenar text-birincil accent-[#7C3AED] focus:ring-birincil" aria-invalid={hata ? true : undefined} aria-describedby={hata ? `${id}-h` : undefined} {...p} />
         <span>{etiket}</span>
       </label>
       {hata && <p id={`${id}-h`} className="mt-1 text-xs font-medium text-hata-metin" role="alert">{hata}</p>}
@@ -123,7 +123,7 @@ export function CipSecici({ etiket, secenekler, secili, degistir, hata, tekli }:
 }
 
 // ------------------------------------------------------------------ MODAL / ONAY
-export function Modal({ acik, kapat, baslik, aciklama, children, genislik = 'max-w-lg', altBilgi }: { acik: boolean; kapat: () => void; baslik: string; aciklama?: string; children?: ReactNode; genislik?: string; altBilgi?: ReactNode }) {
+export function Modal({ acik, kapat, baslik, aciklama, children, genislik = 'max-w-lg', altBilgi, gri }: { acik: boolean; kapat: () => void; baslik: string; aciklama?: string; children?: ReactNode; genislik?: string; altBilgi?: ReactNode; gri?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const baslikId = useId();
   useEffect(() => {
@@ -149,7 +149,7 @@ export function Modal({ acik, kapat, baslik, aciklama, children, genislik = 'max
     <div className="fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div className="absolute inset-0 bg-lacivert-koyu/50 backdrop-blur-[2px]" onClick={kapat} aria-hidden />
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={baslikId} tabIndex={-1}
-        className={cx('animate-iceri-kay relative flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-yukselt focus:outline-none sm:rounded-2xl', genislik)}>
+        className={cx('animate-iceri-kay relative flex max-h-[92vh] w-full flex-col rounded-t-2xl shadow-yukselt focus:outline-none sm:rounded-2xl', gri ? 'bg-zemin' : 'bg-white', genislik)}>
         <div className="flex items-start justify-between gap-4 border-b border-kenar px-6 py-4">
           <div>
             <h2 id={baslikId} className="text-lg font-bold text-lacivert">{baslik}</h2>
@@ -183,7 +183,7 @@ export function Yukleniyor({ metin = 'Yükleniyor…', className }: { metin?: st
 }
 
 export function Iskelet({ className }: { className?: string }) {
-  return <div className={cx('animate-pulse rounded-xl bg-[#E6EDF5]', className)} aria-hidden />;
+  return <div className={cx('animate-pulse rounded-xl bg-[#ECE7F5]', className)} aria-hidden />;
 }
 
 export function BosDurum({ ikon: Ikon = Info, baslik, aciklama, eylem }: { ikon?: LucideIcon; baslik: string; aciklama?: ReactNode; eylem?: ReactNode }) {
@@ -311,11 +311,11 @@ export function CubukGrafik({ veriler, hedef, birim = '', yukseklik = 200, basli
     <figure>
       <div className="relative" style={{ height: yukseklik }} role="img" aria-label={`${baslik}: ${veriler.map((v) => `${v.etiket} ${v.deger}${birim}`).join(', ')}${hedef ? `. Hedef ${hedef}${birim}` : ''}`}>
         <svg viewBox={`0 0 100 ${yukseklik}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
-          {[0.25, 0.5, 0.75, 1].map((o) => <line key={o} x1="0" x2="100" y1={yukseklik - (yukseklik - 24) * o} y2={yukseklik - (yukseklik - 24) * o} stroke="#EEF2F7" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
+          {[0.25, 0.5, 0.75, 1].map((o) => <line key={o} x1="0" x2="100" y1={yukseklik - (yukseklik - 24) * o} y2={yukseklik - (yukseklik - 24) * o} stroke="#F1EDF8" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
           {veriler.map((v, i) => {
             const h = ((yukseklik - 24) * v.deger) / maks;
             const ulasti = hedef !== undefined && v.deger >= hedef;
-            return <rect key={v.etiket + i} x={i * g + g * 0.22} width={g * 0.56} y={yukseklik - 24 - h} height={Math.max(h, 0.5)} rx="1.2" fill={ulasti ? '#16A36A' : i === veriler.length - 1 ? '#1677C8' : '#9CC4EA'} />;
+            return <rect key={v.etiket + i} x={i * g + g * 0.22} width={g * 0.56} y={yukseklik - 24 - h} height={Math.max(h, 0.5)} rx="1.2" fill={ulasti ? '#16A36A' : i === veriler.length - 1 ? '#7C3AED' : '#C4B0F5'} />;
           })}
           {hedef !== undefined && <line x1="0" x2="100" y1={yukseklik - 24 - ((yukseklik - 24) * hedef) / maks} y2={yukseklik - 24 - ((yukseklik - 24) * hedef) / maks} stroke="#E5A329" strokeWidth="2" strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />}
         </svg>

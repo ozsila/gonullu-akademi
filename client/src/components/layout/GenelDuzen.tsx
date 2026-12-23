@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X, Mail, MapPin, ShieldCheck, Heart, LayoutDashboard } from 'lucide-react';
 import { Logo } from './Logo';
+import { TemaDugmesi } from './TemaDugmesi';
 import { Buton, cx } from '../ui';
 import { useKimlik } from '../../context/Kimlik';
 import { ROL_YOLU } from '../../lib/bicim';
@@ -33,6 +34,7 @@ function UstMenu() {
         <nav aria-label="Ana menü" className="hidden items-center gap-0.5 lg:flex">
           {MENU.map((m) => <NavLink key={m.to} to={m.to} end={m.son} className={link}>{m.etiket}</NavLink>)}
         </nav>
+        <div className="ml-auto lg:ml-0 lg:order-last"><TemaDugmesi /></div>
         <div className="hidden items-center gap-2 lg:flex">
           {kullanici ? (
             <Buton to={ROL_YOLU[kullanici.rol]} ikon={LayoutDashboard}>Panelime Git</Buton>
@@ -106,7 +108,7 @@ export function GenelDuzen() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-zemin">
       <a href="#icerik" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-lacivert focus:px-4 focus:py-2 focus:text-white">İçeriğe geç</a>
       <UstMenu />
       <main id="icerik" className="flex-1" tabIndex={-1}><Outlet /></main>
