@@ -1,5 +1,8 @@
 import 'dotenv/config';
 import path from 'node:path';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 const env = process.env;
 const nodeEnv = env.NODE_ENV || 'development';
@@ -12,8 +15,32 @@ function gerekli(ad, gelistirmeVarsayilani) {
   return deger;
 }
 
-const jwtSecret = gerekli('JWT_SECRET', 'yalnizca-gelistirme-icin-gizli-anahtar-0123456789abcdef');
-if (isProd && jwtSecret.length < 32) throw new Error('JWT_SECRET en az 32 karakter olmalıdır.');
+// Depoda (GitHub'da) herkese açık duran örnek değerler: bunlarla imzalanan oturumları herkes taklit edebilir.
+const HERKESE_ACIK_ANAHTARLAR = new Set([
+  'gelistirme-icin-uzun-rastgele-bir-anahtar-degistirin-123456',
+  'yalnizca-gelistirme-icin-gizli-anahtar-0123456789abcdef',
+]);
+const YEREL_ANAHTAR_DOSYASI = fileURLToPath(new URL('../.yerel-jwt-anahtari', import.meta.url));
+
+function jwtAnahtari() {
+  const tanimli = (env.JWT_SECRET || '').trim();
+  if (tanimli && tanimli.length >= 32 && !HERKESE_ACIK_ANAHTARLAR.has(tanimli)) return tanimli;
+  if (isProd) {
+    throw new Error('JWT_SECRET tanımsız, 32 karakterden kısa ya da örnek dosyadaki herkese açık değer. '
+      + 'Rastgele bir değer üretin: openssl rand -base64 48');
+  }
+  // Geliştirme/test: bu bilgisayara özel rastgele anahtar (depoya girmez, .gitignore'da).
+  let anahtar = '';
+  try { anahtar = fs.readFileSync(YEREL_ANAHTAR_DOSYASI, 'utf8').trim(); } catch { /* ilk çalıştırma */ }
+  if (anahtar.length < 32) {
+    anahtar = crypto.randomBytes(48).toString('base64');
+    fs.writeFileSync(YEREL_ANAHTAR_DOSYASI, anahtar + '\n', { mode: 0o600 });
+  }
+  if (tanimli && !isTest) console.warn('[guvenlik] .env içindeki JWT_SECRET güvenli değil (örnek değer ya da çok kısa); bu bilgisayara özel rastgele anahtar kullanılıyor.');
+  return anahtar;
+}
+
+const jwtSecret = jwtAnahtari();
 
 let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
 if (env.ICE_SERVERS) {
@@ -25,6 +52,8 @@ export const config = {
   isProd,
   isTest,
   port: Number(env.PORT || 4000),
+  // Geliştirmede yalnızca bu bilgisayardan erişilebilir; Docker/üretimde konteyner ağına açılır.
+  host: env.HOST || (isProd ? '0.0.0.0' : '127.0.0.1'),
   // Testler hiçbir zaman DATABASE_URL'e (geliştirme/üretim) bağlanmaz
   databaseUrl: isTest
     ? env.TEST_DATABASE_URL || 'postgres://gonullu:gonullu_dev@localhost:5432/gonullu_test'

@@ -15,7 +15,7 @@ async function basla() {
   const io = soketSunucusu(sunucu);
   await zamanlayicilariGeriYukle();
   const gorevleriDurdur = gorevleriBaslat();
-  sunucu.listen(config.port, () => console.log(`[sunucu] Gönüllü Akademi API ${config.port} portunda (${config.env})${config.demoModu ? ' – DEMO MODU' : ''}`));
+  sunucu.listen(config.port, config.host, () => console.log(`[sunucu] Gönüllü Akademi API ${config.port} portunda (${config.env})${config.demoModu ? ' – DEMO MODU' : ''}`));
 
   const kapat = async (sinyal) => {
     console.log(`[sunucu] ${sinyal} alındı, kapatılıyor...`);

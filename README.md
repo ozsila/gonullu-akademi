@@ -74,7 +74,7 @@ sudo -u postgres psql -c "CREATE DATABASE gonullu_test OWNER gonullu;"   # yaln�
 
 # 2) API
 cd server
-cp .env.example .env          # JWT_SECRET'ı değiştirin
+cp .env.example .env          # JWT_SECRET boş kalırsa bu bilgisayara özel rastgele anahtar üretilir
 npm ci
 npm run migrate               # sunucu açılışta da migration'ları uygular
 npm run seed                  # isteğe bağlı: DEMO verisi (aşağıya bakın)
@@ -211,6 +211,8 @@ PostgreSQL 16, 3NF. Şema `server/migrations/001_temel_sema.sql` dosyasında.
 | Soyadı yalnızca baş harfle | Karşı tarafa giden her yanıtta ad sunucuda maskelenir (`lib/gizlilik.js` → "Ediba U."). |
 | Parolalar düz metin saklanmaz | Argon2id; en az 10 karakter, harf ve rakam şartı. Parola değişince `token_surumu` artar, eski oturumlar geçersiz olur. |
 | Kontrolsüz kişisel iletişim yok | Mesajlar ve etüt sohbeti, telefon, e-posta, sosyal medya hesabı ve dış buluşma taleplerini **sunucuda** engeller. Mesajlaşma yalnızca etüt ilişkisi olan kişiler arasında açıktır ve kurum tarafından görüntülenebilir. |
+| Oturum anahtarı | `JWT_SECRET` depoda hiçbir zaman yer almaz. Örnek dosyadaki ya da 32 karakterden kısa bir değer reddedilir: geliştirmede bilgisayara özel rastgele anahtar üretilir (`server/.yerel-jwt-anahtari`, depoya girmez), üretimde sunucu başlamaz. |
+| Ağ erişimi | Geliştirme modunda API yalnızca `127.0.0.1` adresini dinler; aynı Wi-Fi'deki başka cihazlar erişemez. Üretimde yalnızca Nginx üzerinden yayınlanır. |
 | Oturum güvenliği | httpOnly + Secure + SameSite=Strict çerez. CSRF için zorunlu `X-Requested-With` başlığı. Giriş deneme sınırı IP ve hesap başına ayrı tutulur (sevgi evinde birçok öğrenci aynı IP'yi paylaşır). |
 | Dosya yükleme | MIME **ve dosya imzası (magic byte)** denetimi, boyut sınırı, rastgele dosya adı. Belgeler herkese açık dizinin dışında tutulur. |
 | Rol tabanlı erişim | Her uç nokta rol ve sahiplik denetimi yapar. Kurum yöneticisi yalnızca kendi sevgi evinin verisini görür. |
