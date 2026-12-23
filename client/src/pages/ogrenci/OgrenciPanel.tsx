@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Clock, CalendarClock, CheckCircle2, BookOpen, Sparkles, ArrowRight, CalendarDays, Target } from 'lucide-react';
+import { Clock, CalendarClock, CheckCircle2, BookOpen, Sparkles, ArrowRight, CalendarDays, Target, Zap } from 'lucide-react';
 import { Buton, Kart, IstatistikKarti, CubukGrafik, BosDurum, HataKutusu, Iskelet, IlerlemeCubugu, UyariKutusu } from '../../components/ui';
 import { EtutKarti } from '../../components/ortak/EtutKarti';
 import { HizliEslesModal } from '../../components/ortak/HizliEslesModal';
+import { HizliRandevuModal } from '../../components/ortak/HizliRandevuModal';
 import { useVeri } from '../../lib/useVeri';
 import { useKimlik } from '../../context/Kimlik';
 import { ayAdi, sureMetni } from '../../lib/bicim';
@@ -15,6 +16,7 @@ export default function OgrenciPanel() {
   const ozet = useVeri<Ozet>('/oturumlar/ozet');
   const oturumlar = useVeri<{ oturumlar: Oturum[] }>('/oturumlar');
   const [hizli, setHizli] = useState(false);
+  const [hizliRandevu, setHizliRandevu] = useState(false);
   const yaklasan = (oturumlar.veri?.oturumlar || [])
     .filter((o) => ['beklemede', 'onaylandi', 'devam_ediyor'].includes(o.oturum_durumu) && new Date(o.planlanan_bitis).getTime() > Date.now())
     .sort((a, b) => +new Date(a.planlanan_baslangic) - +new Date(b.planlanan_baslangic));
@@ -47,7 +49,10 @@ export default function OgrenciPanel() {
               <p className="mt-1 max-w-xl text-white/85">{kullanici?.profil?.sinav_turu} sınav türüne ve ihtiyaç duyduğun derse göre müsait gönüllü eğitmenler arasından sana en uygun olanı bulalım.</p>
             </div>
           </div>
-          <Buton varyant="beyaz" boyut="lg" ikon={Sparkles} onClick={() => setHizli(true)} className="shrink-0">Hızlı Eşleş</Buton>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Buton varyant="beyaz" boyut="lg" ikon={Zap} onClick={() => setHizliRandevu(true)}>Hızlı Randevu</Buton>
+            <Buton varyant="ikincil" boyut="lg" ikon={Sparkles} onClick={() => setHizli(true)}>Hızlı Eşleş</Buton>
+          </div>
         </div>
       </section>
 
@@ -79,6 +84,7 @@ export default function OgrenciPanel() {
         </section>
       </div>
       {hizli && <HizliEslesModal kapat={() => setHizli(false)} tamamlandi={yenile} />}
+      {hizliRandevu && <HizliRandevuModal kapat={() => setHizliRandevu(false)} tamamlandi={yenile} />}
     </div>
   );
 }

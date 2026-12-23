@@ -9,7 +9,7 @@ import { useKimlik } from '../../context/Kimlik';
 import { goreceli, tarihSaat } from '../../lib/bicim';
 import type { Bildirim } from '../../lib/tipler';
 
-const IKON: Record<string, typeof Bell> = { randevu_iptal: CalendarX, randevu_onaylandi: CalendarCheck, randevu_olusturuldu: CalendarCheck, etut_hatirlatma: CalendarCheck, etut_tamamlandi: CalendarCheck, kitap_ilani: BookOpen, kitap_talebi: BookOpen, kitap_teslimat: BookOpen, guvenlik: ShieldAlert, geri_bildirim: Star, hesap_onay: UserCheck, basvuru_durumu: UserCheck, yeni_basvuru: UserCheck };
+const IKON: Record<string, typeof Bell> = { randevu_iptal: CalendarX, randevu_onaylandi: CalendarCheck, randevu_olusturuldu: CalendarCheck, hizli_randevu_talebi: CalendarCheck, hizli_randevu_kabul: CalendarCheck, hizli_randevu_iptal: CalendarX, hizli_randevu_suresi_doldu: CalendarX, etut_hatirlatma: CalendarCheck, etut_tamamlandi: CalendarCheck, kitap_ilani: BookOpen, kitap_talebi: BookOpen, kitap_teslimat: BookOpen, guvenlik: ShieldAlert, geri_bildirim: Star, hesap_onay: UserCheck, basvuru_durumu: UserCheck, yeni_basvuru: UserCheck };
 
 export default function Bildirimler() {
   const toast = useToast();

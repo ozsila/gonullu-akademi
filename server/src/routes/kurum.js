@@ -127,6 +127,8 @@ router.patch('/ogrenciler/:id', sar(async (req, res) => {
           await c.query('UPDATE musaitlik_takvimi SET rezerve_durumu=false WHERE takvim_id=$1 AND baslangic_zamani > now()', [x.takvim_id]);
           iptalEdilenler.push(x.egitmen_id);
         }
+        await c.query(`UPDATE hizli_randevu_talepleri SET durum='iptal', iptal_eden_id=$2, iptal_nedeni='Öğrenci hesabı kurum tarafından devre dışı bırakıldı'
+            WHERE ogrenci_id=$1 AND durum='beklemede'`, [id, req.kullanici.kullanici_id]);
       }
     }
   });

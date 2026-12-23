@@ -14,6 +14,7 @@ import genel from './routes/genel.js';
 import egitmenler from './routes/egitmenler.js';
 import takvim from './routes/takvim.js';
 import oturumlar from './routes/oturumlar.js';
+import hizliRandevular from './routes/hizliRandevular.js';
 import kitaplar from './routes/kitaplar.js';
 import talepler from './routes/talepler.js';
 import mesajlar from './routes/mesajlar.js';
@@ -53,6 +54,7 @@ export function uygulamaOlustur() {
   api.use('/egitmenler', egitmenler);
   api.use('/takvim', takvim);
   api.use('/oturumlar', oturumlar);
+  api.use('/hizli-randevular', hizliRandevular);
   api.use('/kitaplar', kitaplar);
   api.use('/talepler', talepler);
   api.use('/mesajlar', mesajlar);

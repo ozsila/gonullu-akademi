@@ -137,6 +137,18 @@ describe('Canlı etüt odası (Socket.io)', () => {
     expect(gozlemciAldi).toBe(false);
   });
 
+  it('medya:durum ekran paylaşımı bilgisini odadaki katılımcılara iletir', async () => {
+    const gelAcik = bekle(co, 'oturum:katilimcilar');
+    ce.emit('medya:durum', { kamera: true, mikrofon: true, dusuk_bant: false, ekran_paylasimi: true });
+    const listeAcik = await gelAcik;
+    expect(listeAcik.find((k) => k.kullanici_id === egt.id)?.medya?.ekran_paylasimi).toBe(true);
+
+    const gelKapali = bekle(co, 'oturum:katilimcilar');
+    ce.emit('medya:durum', { kamera: true, mikrofon: true, dusuk_bant: false, ekran_paylasimi: false });
+    const listeKapali = await gelKapali;
+    expect(listeKapali.find((k) => k.kullanici_id === egt.id)?.medya?.ekran_paylasimi).toBe(false);
+  });
+
   it('süre dolunca oturum otomatik sonlanır: durum tamamlandı, tahta kaydı ve bildirim', async () => {
     co.emit('tahta:baslat', { id: 'son', arac: 'daire', renk: '#16A36A', kalinlik: 3, noktalar: [[500, 500], [600, 600]] });
     await new Promise((r) => setTimeout(r, 100));

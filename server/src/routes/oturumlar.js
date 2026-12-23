@@ -91,6 +91,12 @@ router.post('/', rolGerekli('ogrenci'), sar(async (req, res) => {
   const { takvim_id } = dogrula(z.object({ takvim_id: v.id }), req.body);
   const ogrenciId = req.kullanici.kullanici_id;
   const sonuc = await tx(async (c) => {
+    const onBilgi = (await c.query('SELECT egitmen_id FROM musaitlik_takvimi WHERE takvim_id=$1', [takvim_id])).rows[0];
+    if (!onBilgi) throw hata(404, 'Seçilen zaman dilimi bulunamadı.', 'BULUNAMADI');
+    // Deadlock önleme: hızlı randevu kabulüyle aynı kilit sırası (kullanicilar artan ID -> musaitlik_takvimi)
+    const kilitIdler = [ogrenciId, onBilgi.egitmen_id].sort((a, b) => a - b);
+    await c.query('SELECT kullanici_id FROM kullanicilar WHERE kullanici_id = ANY($1::int[]) ORDER BY kullanici_id FOR UPDATE', [kilitIdler]);
+
     const dilim = (await c.query(`
       SELECT t.*, k.ad_soyad AS egitmen_ad, k.hesap_durumu, p.belge_dogrulama, p.adli_sicil_durumu
         FROM musaitlik_takvimi t JOIN kullanicilar k ON k.kullanici_id=t.egitmen_id
@@ -112,10 +118,21 @@ router.post('/', rolGerekli('ogrenci'), sar(async (req, res) => {
        WHERE o.ogrenci_id=$1 AND o.oturum_durumu IN ('beklemede','onaylandi','devam_ediyor')
          AND abs(extract(epoch FROM (t.baslangic_zamani - $2::timestamptz))) < 3600`, [ogrenciId, dilim.baslangic_zamani]);
     if (cakisma.rowCount) throw hata(409, 'Bu saatte başka bir etüdünüz var. Aynı anda iki etüde katılamazsınız.', 'OGRENCI_CAKISMA');
+    const talepCakisma = await c.query(`
+      SELECT 1 FROM hizli_randevu_talepleri
+       WHERE ogrenci_id=$1 AND durum='beklemede'
+         AND abs(extract(epoch FROM (baslangic_zamani - $2::timestamptz))) < 3600`, [ogrenciId, dilim.baslangic_zamani]);
+    if (talepCakisma.rowCount) throw hata(409, 'Bu saatte bekleyen bir hızlı randevu talebiniz var. Önce talebinizi iptal edin veya farklı bir saat seçin.', 'OGRENCI_CAKISMA');
     const gunluk = await c.query(`
-      SELECT count(*)::int AS n FROM etut_oturumlari o JOIN musaitlik_takvimi t ON t.takvim_id=o.takvim_id
-       WHERE o.ogrenci_id=$1 AND o.oturum_durumu IN ('beklemede','onaylandi')
-         AND (t.baslangic_zamani AT TIME ZONE 'Europe/Istanbul')::date = ($2::timestamptz AT TIME ZONE 'Europe/Istanbul')::date`, [ogrenciId, dilim.baslangic_zamani]);
+      SELECT (
+        (SELECT count(*)::int FROM etut_oturumlari o JOIN musaitlik_takvimi t ON t.takvim_id=o.takvim_id
+          WHERE o.ogrenci_id=$1 AND o.oturum_durumu IN ('beklemede','onaylandi')
+            AND (t.baslangic_zamani AT TIME ZONE 'Europe/Istanbul')::date = ($2::timestamptz AT TIME ZONE 'Europe/Istanbul')::date)
+        +
+        (SELECT count(*)::int FROM hizli_randevu_talepleri h
+          WHERE h.ogrenci_id=$1 AND h.durum='beklemede'
+            AND (h.baslangic_zamani AT TIME ZONE 'Europe/Istanbul')::date = ($2::timestamptz AT TIME ZONE 'Europe/Istanbul')::date)
+      ) AS n`, [ogrenciId, dilim.baslangic_zamani]);
     if (gunluk.rows[0].n >= 3) throw hata(409, 'Aynı gün için en fazla 3 etüt planlayabilirsiniz.', 'GUNLUK_SINIR');
 
     await c.query('UPDATE musaitlik_takvimi SET rezerve_durumu=true WHERE takvim_id=$1', [takvim_id]);

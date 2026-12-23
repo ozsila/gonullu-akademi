@@ -39,6 +39,21 @@ export async function dakikalikGorevler() {
       await bildir(k, { tur: 'randevu_iptal', baslik: 'Randevu iptal edildi', icerik: `${r.brans_adi} etüdü: ${r.iptal_nedeni}.` });
     }
   }
+
+  // 4) Başlangıç saati geçmiş, hiçbir eğitmen tarafından kabul edilmemiş hızlı randevu talepleri
+  const { rows: dolanTalepler } = await query(`
+    UPDATE hizli_randevu_talepleri
+       SET durum = 'suresi_doldu'
+     WHERE durum = 'beklemede' AND baslangic_zamani < now()
+    RETURNING talep_id, ogrenci_id, brans_adi, baslangic_zamani`);
+  for (const r of dolanTalepler) {
+    await bildir(r.ogrenci_id, {
+      tur: 'hizli_randevu_suresi_doldu',
+      baslik: 'Hızlı randevu talebinizin süresi doldu',
+      icerik: `${r.brans_adi} – ${tarihSaatMetni(r.baslangic_zamani)} talebiniz kabul edilmediği için süresi doldu. Yeni bir talep oluşturabilirsiniz.`,
+      baglanti: '/ogrenci/etut-programim',
+    });
+  }
 }
 
 export async function gunlukSaklamaGorevi() {
