@@ -8,3 +8,4 @@ yedekler/*
 e2e/ss/
 *.log
 server/.yerel-jwt-anahtari
+server/.test-uploads/
