@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useKimlik } from '../../context/Kimlik';
 import { Logo } from './Logo';
+import { TemaDugmesi } from './TemaDugmesi';
 import { Avatar, Yukleniyor, cx } from '../ui';
 import { ROL_ADI } from '../../lib/bicim';
 import type { Rol } from '../../lib/tipler';
@@ -130,6 +131,7 @@ export function PanelDuzen({ rol }: { rol: Rol }) {
             <span className="hidden text-sm font-medium text-soluk sm:block">{new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })}</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
+            <TemaDugmesi />
             <Link to={bildirimYolu} className="relative rounded-xl p-2.5 text-lacivert hover:bg-acikmavi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-birincil" aria-label={`Bildirimler${okunmamis ? `, ${okunmamis} okunmamış` : ''}`}>
               <Bell className="h-5 w-5" aria-hidden />
               {okunmamis > 0 && <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-hata-buton px-1 text-[10px] font-bold text-white">{okunmamis > 9 ? '9+' : okunmamis}</span>}

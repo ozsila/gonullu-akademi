@@ -133,7 +133,7 @@ export default function AnaSayfa() {
       <section aria-labelledby="guvenlik-baslik" className="bg-lacivert py-16 text-white sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto mb-12 max-w-3xl text-center">
-            <p className="mb-2 text-sm font-bold uppercase tracking-wider text-[#9CC9F0]">Güvenli Eğitim Ortamı</p>
+            <p className="mb-2 text-sm font-bold uppercase tracking-wider text-[#C9B6F7]">Güvenli Eğitim Ortamı</p>
             <h2 id="guvenlik-baslik" className="text-3xl font-extrabold tracking-tight sm:text-4xl">Çocukların güvenliği her şeyden önce gelir.</h2>
             <p className="mt-4 text-lg text-white/85">Platform 18 yaş altındaki, devlet koruması altındaki çocuklara hizmet verdiği için güvenlik ve KVKK ilkeleri tasarımın merkezindedir.</p>
           </div>
@@ -147,7 +147,7 @@ export default function AnaSayfa() {
               [Lock, 'Şifreli ve güvenli', 'TLS 1.3 ile şifreli iletişim, Argon2 ile saklanan parolalar ve rol bazlı erişim kontrolü.'],
             ].map(([I, b, a]: any) => (
               <div key={b} className="rounded-2xl bg-white/[.06] p-6 ring-1 ring-white/10">
-                <I className="mb-4 h-7 w-7 text-[#9CC9F0]" aria-hidden />
+                <I className="mb-4 h-7 w-7 text-[#C9B6F7]" aria-hidden />
                 <h3 className="font-bold">{b}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/80">{a}</p>
               </div>

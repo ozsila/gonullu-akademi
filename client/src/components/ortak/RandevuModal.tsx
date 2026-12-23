@@ -42,7 +42,7 @@ export function RandevuModal({ egitmenId, varsayilanBrans, kapat, tamamlandi }: 
   );
 
   return (
-    <Modal acik kapat={kapat} baslik="Randevu Oluştur" aciklama="60 dakikalık birebir çevrim içi etüt" genislik="max-w-2xl"
+    <Modal acik kapat={kapat} baslik="Randevu Oluştur" aciklama="60 dakikalık birebir çevrim içi etüt" genislik="max-w-2xl" gri
       altBilgi={<><Buton varyant="cerceve" onClick={kapat}>Vazgeç</Buton><Buton ikon={CalendarCheck} disabled={!dilim} yukleniyor={gonderiliyor} onClick={onayla}>Randevuyu Onayla</Buton></>}>
       {yukleniyor ? <Yukleniyor /> : hata ? <HataKutusu mesaj={hata} tekrar={yenile} /> : veri && (
         <div className="space-y-6">
@@ -52,7 +52,7 @@ export function RandevuModal({ egitmenId, varsayilanBrans, kapat, tamamlandi }: 
             <section>
               <Adim no={1} baslik="Ders branşını seçin" aktif />
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Ders branşı">
-                {branslar.map((b) => <button key={b} role="radio" aria-checked={aktifBrans === b} onClick={() => { setBrans(b); setGun(''); setDilim(null); }} className={cx('rounded-full border px-4 py-2 text-sm font-semibold', aktifBrans === b ? 'border-birincil bg-birincil text-white' : 'border-kenar hover:border-birincil')}>{b}</button>)}
+                {branslar.map((b) => <button key={b} role="radio" aria-checked={aktifBrans === b} onClick={() => { setBrans(b); setGun(''); setDilim(null); }} className={cx('rounded-full border px-4 py-2 text-sm font-semibold', aktifBrans === b ? 'border-[#E5C96B] bg-[#F6E3A1] text-lacivert-koyu' : 'border-kenar hover:border-birincil')}>{b}</button>)}
               </div>
             </section>
             <section>
@@ -73,7 +73,7 @@ export function RandevuModal({ egitmenId, varsayilanBrans, kapat, tamamlandi }: 
               {aktifGun ? (
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-5" role="radiogroup" aria-label="Saat dilimi">
                   {gunler.get(aktifGun)!.map((d) => (
-                    <button key={d.takvim_id} role="radio" aria-checked={dilim?.takvim_id === d.takvim_id} onClick={() => setDilim(d)} className={cx('rounded-xl border px-2 py-2.5 text-sm font-semibold', dilim?.takvim_id === d.takvim_id ? 'border-birincil bg-birincil text-white' : 'border-kenar hover:border-birincil')}>{saat(d.baslangic_zamani)}</button>
+                    <button key={d.takvim_id} role="radio" aria-checked={dilim?.takvim_id === d.takvim_id} onClick={() => setDilim(d)} className={cx('rounded-xl border px-2 py-2.5 text-sm font-semibold', dilim?.takvim_id === d.takvim_id ? 'border-[#E5C96B] bg-[#F6E3A1] text-lacivert-koyu' : 'border-kenar hover:border-birincil')}>{saat(d.baslangic_zamani)}</button>
                   ))}
                 </div>
               ) : <p className="text-sm text-soluk">Önce gün seçin.</p>}

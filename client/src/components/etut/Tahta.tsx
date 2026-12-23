@@ -5,7 +5,7 @@ import { OnayPenceresi, cx } from '../ui';
 import { SANAL_G, SANAL_Y, cizimCiz, tumunuCiz, type Arac, type Cizim } from '../../lib/tahta';
 import { useToast } from '../../context/Bildirimler';
 
-const RENKLER = [['#25364A', 'Koyu gri'], ['#123F73', 'Lacivert'], ['#1677C8', 'Mavi'], ['#D94B4B', 'Kırmızı'], ['#16A36A', 'Yeşil'], ['#E5A329', 'Turuncu']];
+const RENKLER = [['#25364A', 'Koyu gri'], ['#3B1F6B', 'Lacivert'], ['#7C3AED', 'Mavi'], ['#D94B4B', 'Kırmızı'], ['#16A36A', 'Yeşil'], ['#E5A329', 'Turuncu']];
 const KALINLIKLAR = [2, 4, 8];
 const ARACLAR: { id: Arac; etiket: string; ikon: typeof Pencil }[] = [
   { id: 'kalem', etiket: 'Kalem', ikon: Pencil }, { id: 'silgi', etiket: 'Silgi', ikon: Eraser }, { id: 'cizgi', etiket: 'Çizgi', ikon: Minus },
@@ -25,7 +25,7 @@ export function Tahta({ soket, baslangic, saltOkunur, benimId }: { soket: Socket
   const benimkiler = useRef<string[]>(baslangic.filter((c) => c.sahip === benimId).map((c) => c.id));
   const kare = useRef<number | null>(null);
   const [arac, setArac] = useState<Arac>('kalem');
-  const [renk, setRenk] = useState('#123F73');
+  const [renk, setRenk] = useState('#3B1F6B');
   const [kalinlik, setKalinlik] = useState(4);
   const [temizleOnay, setTemizleOnay] = useState(false);
 
@@ -174,7 +174,7 @@ export function Tahta({ soket, baslangic, saltOkunur, benimId }: { soket: Socket
       <div ref={kap} className="relative flex min-h-0 flex-1 items-center justify-center bg-zemin p-2">
         <canvas ref={tuval} onPointerDown={asagi} onPointerMove={hareket} onPointerUp={yukari} onPointerCancel={yukari} onLostPointerCapture={yukari}
           className={cx('rounded-lg bg-white shadow-kart', saltOkunur ? 'cursor-default' : arac === 'silgi' ? 'cursor-cell' : 'cursor-crosshair')}
-          style={{ touchAction: 'none', backgroundImage: 'radial-gradient(#DCE5EF 1px, transparent 1px)', backgroundSize: '24px 24px' }}
+          style={{ touchAction: 'none', backgroundImage: 'radial-gradient(#E6DFF2 1px, transparent 1px)', backgroundSize: '24px 24px' }}
           role="img" aria-label={saltOkunur ? 'Paylaşılan beyaz tahta (salt okunur)' : 'Paylaşılan beyaz tahta. Fare, kalem veya dokunmayla çizim yapabilirsiniz.'} />
       </div>
       <OnayPenceresi acik={temizleOnay} kapat={() => setTemizleOnay(false)} tehlike baslik="Tahtayı temizle" onayMetni="Temizle"

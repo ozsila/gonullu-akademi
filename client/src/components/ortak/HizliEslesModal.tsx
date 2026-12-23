@@ -71,7 +71,7 @@ export function HizliEslesModal({ kapat, tamamlandi }: { kapat: () => void; tama
               <div className="grid gap-2 sm:grid-cols-2">
                 {sonuc.dilimler.map((d) => (
                   <label key={d.takvim_id} className={cx('flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm', secili === d.takvim_id ? 'border-birincil bg-acikmavi ring-2 ring-birincil' : 'border-kenar hover:border-birincil')}>
-                    <input type="radio" name="dilim" className="accent-[#1677C8]" checked={secili === d.takvim_id} onChange={() => setSecili(d.takvim_id)} />
+                    <input type="radio" name="dilim" className="accent-[#7C3AED]" checked={secili === d.takvim_id} onChange={() => setSecili(d.takvim_id)} />
                     <span><span className="block font-semibold text-lacivert">{gunAyGun(d.baslangic_zamani)}</span><span className="text-soluk">{saat(d.baslangic_zamani)} – {saat(new Date(d.baslangic_zamani).getTime() + 3600_000)}</span></span>
                   </label>
                 ))}
