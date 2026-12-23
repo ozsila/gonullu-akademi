@@ -1,10 +1,12 @@
-import { CalendarClock, CheckCircle2, Clock, Star, CalendarPlus, ArrowRight, Inbox } from 'lucide-react';
+import { useEffect } from 'react';
+import { CalendarClock, CheckCircle2, Clock, Star, CalendarPlus, ArrowRight, Inbox, Zap } from 'lucide-react';
 import { Buton, Kart, IstatistikKarti, CubukGrafik, BosDurum, HataKutusu, Iskelet, Rozet } from '../../components/ui';
 import { EtutKarti } from '../../components/ortak/EtutKarti';
 import { useVeri } from '../../lib/useVeri';
 import { useKimlik } from '../../context/Kimlik';
+import { soketAl } from '../../lib/soket';
 import { ayAdi, sureMetni, tarihSaat } from '../../lib/bicim';
-import type { Oturum } from '../../lib/tipler';
+import type { AcikHizliTalep, Bildirim, Oturum } from '../../lib/tipler';
 
 interface Ozet { toplam_dakika: number; tamamlanan: number; yaklasan: number; onay_bekleyen: number; aylik: { ay: string; dakika: number }[] }
 
@@ -13,6 +15,15 @@ export default function EgitmenPanel() {
   const ozet = useVeri<Ozet>('/oturumlar/ozet');
   const oturumlar = useVeri<{ oturumlar: Oturum[] }>('/oturumlar');
   const gb = useVeri<{ ortalama_puan: number | null; hedef: number; geri_bildirimler: { degerlendirme_id: number }[] }>('/oturumlar/geri-bildirim/hakkimda');
+  const acikTalepler = useVeri<{ talepler: AcikHizliTalep[] }>('/hizli-randevular/acik');
+  useEffect(() => {
+    const s = soketAl();
+    const kapandi = () => acikTalepler.yenile();
+    const yeniBildirim = (b: Bildirim) => { if (b.tur === 'hizli_randevu_talebi') acikTalepler.yenile(); };
+    s.on('hizli-randevu:kapandi', kapandi);
+    s.on('bildirim:yeni', yeniBildirim);
+    return () => { s.off('hizli-randevu:kapandi', kapandi); s.off('bildirim:yeni', yeniBildirim); };
+  }, [acikTalepler.yenile]); // eslint-disable-line react-hooks/exhaustive-deps
   const l = oturumlar.veri?.oturumlar || [];
   const bekleyen = l.filter((o) => o.oturum_durumu === 'beklemede' && +new Date(o.planlanan_baslangic) > Date.now()).sort((a, b) => +new Date(a.planlanan_baslangic) - +new Date(b.planlanan_baslangic));
   const yaklasan = l.filter((o) => ['onaylandi', 'devam_ediyor'].includes(o.oturum_durumu) && +new Date(o.planlanan_bitis) > Date.now()).sort((a, b) => +new Date(a.planlanan_baslangic) - +new Date(b.planlanan_baslangic));
@@ -46,6 +57,27 @@ export default function EgitmenPanel() {
                 ))}
               </Kart>)}
           </section>
+          {(acikTalepler.veri?.talepler.length || 0) > 0 && (
+            <section aria-labelledby="hizli-talep-baslik">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 id="hizli-talep-baslik" className="flex items-center gap-2 text-lg font-bold text-lacivert">
+                  <Zap className="h-5 w-5 text-birincil" aria-hidden />Açık hızlı randevu talepleri
+                </h2>
+                <Buton to="/egitmen/randevular" varyant="hayalet" boyut="sm">Tümü<ArrowRight className="h-4 w-4" aria-hidden /></Buton>
+              </div>
+              <Kart as="ul" className="divide-y divide-kenar">
+                {acikTalepler.veri!.talepler.slice(0, 4).map((t) => (
+                  <li key={t.talep_id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                    <div>
+                      <p className="font-semibold text-metin">{t.ogrenci.gorunen_ad} <span className="font-normal text-soluk">· {t.brans_adi} · {t.sinav_turu}</span></p>
+                      <p className="text-sm text-soluk">{tarihSaat(t.baslangic_zamani)} · 60 dk</p>
+                    </div>
+                    <Buton to="/egitmen/randevular" boyut="sm" varyant="birincil">İncele</Buton>
+                  </li>
+                ))}
+              </Kart>
+            </section>
+          )}
           <section aria-labelledby="yaklasan-baslik">
             <h2 id="yaklasan-baslik" className="mb-3 text-lg font-bold text-lacivert">Yaklaşan etütler</h2>
             {oturumlar.hata ? <HataKutusu mesaj={oturumlar.hata} tekrar={oturumlar.yenile} /> : oturumlar.yukleniyor ? <Iskelet className="h-56" /> : !yaklasan.length ? (

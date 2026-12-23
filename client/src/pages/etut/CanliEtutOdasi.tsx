@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
-  Mic, MicOff, Video, VideoOff, Wifi, WifiOff, PhoneOff, LogOut, Eye, Clock, CalendarClock, CheckCircle2, AlertTriangle,
+  Mic, MicOff, Video, VideoOff, MonitorUp, MonitorOff, Wifi, WifiOff, PhoneOff, LogOut, Eye, Clock, CalendarClock, CheckCircle2, AlertTriangle,
   Signal, MessageSquare, PenTool, RefreshCw, Users,
 } from 'lucide-react';
 import { Avatar, Buton, Kart, Rozet, OnayPenceresi, Yukleniyor, HataKutusu, UyariKutusu, cx } from '../../components/ui';
@@ -22,20 +22,20 @@ interface OdaBilgi {
   oturum_id: number; oturum_durumu: string; brans_adi: string; planlanan_baslangic: string; baslama_zamani: string | null; bitis_zamani: string | null;
   ogrenci: Kisi & { sinav_turu: string; sinif: string }; egitmen: Kisi; erisim: 'katilimci' | 'gozlemci'; rolum: 'ogrenci' | 'egitmen' | 'gozlemci'; katilabilir: boolean; degerlendirdim: boolean;
 }
-interface Katilimci extends Kisi { rol: string; medya: { kamera: boolean; mikrofon: boolean; dusuk_bant: boolean } | null }
+interface Katilimci extends Kisi { rol: string; medya: { kamera: boolean; mikrofon: boolean; dusuk_bant: boolean; ekran_paylasimi?: boolean } | null }
 interface Bitis { neden: string; bitiren_id: number | null; sure_dakika: number }
 
 const ikiHane = (n: number) => String(Math.max(0, Math.floor(n))).padStart(2, '0');
 const sureMetni = (ms: number) => `${ikiHane(ms / 60000)}:${ikiHane((ms % 60000) / 1000)}`;
 
 /** <video> öğesine MediaStream bağlar */
-function VideoKutusu({ akis, ad, harfler, sessiz, kamera, mikrofon, etiket, ayna }: { akis: MediaStream | null; ad: string; harfler: string; sessiz?: boolean; kamera: boolean; mikrofon: boolean; etiket: string; ayna?: boolean }) {
+function VideoKutusu({ akis, ad, harfler, sessiz, kamera, mikrofon, etiket, ayna, sigdir }: { akis: MediaStream | null; ad: string; harfler: string; sessiz?: boolean; kamera: boolean; mikrofon: boolean; etiket: string; ayna?: boolean; sigdir?: 'cover' | 'contain' }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => { if (ref.current && ref.current.srcObject !== akis) ref.current.srcObject = akis; }, [akis]);
   const goruntuVar = !!akis && kamera && akis.getVideoTracks().some((t) => t.readyState === 'live' && !t.muted);
   return (
     <figure className="relative aspect-video overflow-hidden rounded-xl bg-lacivert" aria-label={etiket}>
-      <video ref={ref} autoPlay playsInline muted={sessiz} className={cx('h-full w-full object-cover', !goruntuVar && 'invisible', ayna && '-scale-x-100')} />
+      <video ref={ref} autoPlay playsInline muted={sessiz} className={cx('h-full w-full', sigdir === 'contain' ? 'object-contain' : 'object-cover', !goruntuVar && 'invisible', ayna && '-scale-x-100')} />
       {!goruntuVar && <div className="absolute inset-0 flex items-center justify-center"><Avatar harfler={harfler} boyut="lg" className="!bg-white/15 !text-white" /></div>}
       <figcaption className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/55 px-2 py-0.5 text-xs font-medium text-white">
         {!mikrofon && <MicOff className="h-3 w-3" aria-label="Mikrofon kapalı" />}{ad}
@@ -135,13 +135,20 @@ function Oda({ bilgi, yerelAkis, ayar, bitti }: { bilgi: OdaBilgi; yerelAkis: Me
   const [kamera, setKamera] = useState(ayar.kamera);
   const [mikrofon, setMikrofon] = useState(ayar.mikrofon);
   const [dusukBant, setDusukBant] = useState(ayar.dusukBant);
+  const [ekranPaylasimi, setEkranPaylasimi] = useState(false);
+  const [ekranAkisi, setEkranAkisi] = useState<MediaStream | null>(null);
+  const ekranAkisRef = useRef<MediaStream | null>(null);
+  ekranAkisRef.current = ekranAkisi;
+  const uzakEkranRef = useRef<HTMLVideoElement>(null);
+  const [anaGorunum, setAnaGorunum] = useState<'tahta' | 'ekran'>('tahta');
   const [soketBagli, setSoketBagli] = useState(soket.connected);
   const [gecikme, setGecikme] = useState<number | null>(null);
   const [rtt, setRtt] = useState<number | null>(null);
   const [bitirOnay, setBitirOnay] = useState(false);
-  const [mobilPanel, setMobilPanel] = useState<'tahta' | 'sohbet'>('tahta');
+  const [mobilPanel, setMobilPanel] = useState<'tahta' | 'sohbet' | 'ekran'>('tahta');
   const [okunmamis, setOkunmamis] = useState(0);
   const uyarildi = useRef(false);
+  const ekranDestegi = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getDisplayMedia;
 
   const katil = useCallback(() => {
     soket.timeout(10000).emit('oturum:katil', { oturum_id: bilgi.oturum_id }, (err: unknown, r: any) => {
@@ -185,16 +192,102 @@ function Oda({ bilgi, yerelAkis, ayar, bitti }: { bilgi: OdaBilgi; yerelAkis: Me
     return () => clearInterval(t);
   }, [soket, rtc.rttOlc]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Yerel medya ayarları + karşı tarafın düşük bant isteği
+  // Yerel medya ayarları + karşı tarafın düşük bant isteği / ekran paylaşımı durumu
   const karsiMedya = katilimcilar.find((k) => k.kullanici_id === karsi.kullanici_id)?.medya;
   const karsiOdada = katilimcilar.some((k) => k.kullanici_id === karsi.kullanici_id);
+  const karsiEkran = !dusukBant && karsiOdada && !!karsiMedya?.ekran_paylasimi;
+
   useEffect(() => {
     yerelAkis?.getVideoTracks().forEach((t) => (t.enabled = kamera && !dusukBant && !karsiMedya?.dusuk_bant));
+    ekranAkisi?.getVideoTracks().forEach((t) => (t.enabled = !dusukBant));
     yerelAkis?.getAudioTracks().forEach((t) => (t.enabled = mikrofon));
-    if (katildi && !gozlemci) soket.emit('medya:durum', { kamera: kamera && !!yerelAkis?.getVideoTracks().length && !dusukBant, mikrofon: mikrofon && !!yerelAkis?.getAudioTracks().length, dusuk_bant: dusukBant });
-  }, [kamera, mikrofon, dusukBant, karsiMedya?.dusuk_bant, yerelAkis, katildi, gozlemci, soket]);
+    if (katildi && !gozlemci) {
+      soket.emit('medya:durum', {
+        kamera: kamera && !!yerelAkis?.getVideoTracks().length && !dusukBant,
+        mikrofon: mikrofon && !!yerelAkis?.getAudioTracks().length,
+        dusuk_bant: dusukBant,
+        ekran_paylasimi: ekranPaylasimi && !dusukBant,
+      });
+    }
+  }, [kamera, mikrofon, dusukBant, ekranPaylasimi, ekranAkisi, karsiMedya?.dusuk_bant, yerelAkis, katildi, gozlemci, soket]);
+
+  // Ekran paylaşımı durdurma: replaceTrack ile kameraya dön
+  const ekranPaylasiminiDurdur = useCallback(async () => {
+    const ak = ekranAkisRef.current;
+    ekranAkisRef.current = null;
+    if (ak) {
+      ak.getTracks().forEach((t) => {
+        t.onended = null;
+        t.stop();
+      });
+    }
+    setEkranAkisi(null);
+    setEkranPaylasimi(false);
+    await rtc.videoTrackDegistir(null).catch(() => {});
+  }, [rtc.videoTrackDegistir]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Ekran paylaşımı başlatma: getDisplayMedia + replaceTrack
+  const ekranPaylasiminiBaslat = useCallback(async () => {
+    if (!ekranDestegi) {
+      toast.hata('Tarayıcınız ekran paylaşımını desteklemiyor.');
+      return;
+    }
+    if (dusukBant) {
+      toast.bilgi('Ekran paylaşmak için önce düşük bant modunu kapatın.');
+      return;
+    }
+    try {
+      const akis = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+      const ekranIzi = akis.getVideoTracks()[0];
+      if (!ekranIzi) {
+        akis.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      if ('contentHint' in ekranIzi) {
+        try { ekranIzi.contentHint = 'detail'; } catch { /* tarayıcı desteklemiyorsa yok say */ }
+      }
+      ekranIzi.onended = () => { void ekranPaylasiminiDurdur(); };
+      await rtc.videoTrackDegistir(ekranIzi);
+      setEkranAkisi(akis);
+      setEkranPaylasimi(true);
+    } catch (e) {
+      const ad = (e as DOMException)?.name;
+      if (ad === 'NotAllowedError' || ad === 'AbortError') return; // kullanıcı seçimi iptal etti
+      await ekranPaylasiminiDurdur();
+      toast.hata('Ekran paylaşımı başlatılamadı. Lütfen tekrar deneyin.');
+    }
+  }, [ekranDestegi, dusukBant, rtc.videoTrackDegistir, ekranPaylasiminiDurdur, toast]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Düşük bant açılırsa ekran paylaşımını kapat
+  useEffect(() => {
+    if (dusukBant && ekranPaylasimi) void ekranPaylasiminiDurdur();
+  }, [dusukBant, ekranPaylasimi, ekranPaylasiminiDurdur]);
+
+  // Odadan çıkılırken aktif ekran paylaşımı izini temizle
+  useEffect(() => () => {
+    ekranAkisRef.current?.getTracks().forEach((t) => { t.onended = null; t.stop(); });
+  }, []);
+
+  // Karşı taraf ekran paylaştığında büyük görünüme otomatik geç, bitince tahtaya dön
+  useEffect(() => {
+    if (karsiEkran) {
+      setAnaGorunum('ekran');
+      setMobilPanel('ekran');
+    } else {
+      setAnaGorunum('tahta');
+      setMobilPanel((m) => (m === 'ekran' ? 'tahta' : m));
+    }
+  }, [karsiEkran]);
+
+  // Büyük uzak ekran <video> öğesine MediaStream bağla (ses çiftlenmesin diye muted)
+  useEffect(() => {
+    if (uzakEkranRef.current && uzakEkranRef.current.srcObject !== rtc.uzakAkis) {
+      uzakEkranRef.current.srcObject = rtc.uzakAkis;
+    }
+  }, [rtc.uzakAkis, karsiEkran]);
+
   // Düşük bant modunda gelen görüntüyü gösterme (karşı taraf da göndermeyi durdurur)
-  const uzakVideoGoster = !dusukBant && !!karsiMedya?.kamera;
+  const uzakVideoGoster = !dusukBant && (!!karsiMedya?.kamera || karsiEkran);
 
   const kalan = bitis ? bitis - (simdi + ofset) : null;
   useEffect(() => {
@@ -237,14 +330,32 @@ function Oda({ bilgi, yerelAkis, ayar, bitti }: { bilgi: OdaBilgi; yerelAkis: Me
 
       {/* Mobil sekmeler */}
       <div className="flex border-b border-kenar bg-white lg:hidden" role="tablist" aria-label="Oda görünümü">
-        {([['tahta', 'Beyaz tahta', PenTool], ['sohbet', `Sohbet${okunmamis ? ` (${okunmamis})` : ''}`, MessageSquare]] as const).map(([id, et, Ik]) => (
+        {([
+          ...(karsiEkran ? ([['ekran', 'Paylaşılan ekran', MonitorUp]] as const) : []),
+          ['tahta', 'Beyaz tahta', PenTool] as const,
+          ['sohbet', `Sohbet${okunmamis ? ` (${okunmamis})` : ''}`, MessageSquare] as const,
+        ]).map(([id, et, Ik]) => (
           <button key={id} role="tab" aria-selected={mobilPanel === id} onClick={() => { setMobilPanel(id); if (id === 'sohbet') setOkunmamis(0); }} className={cx('flex flex-1 items-center justify-center gap-2 py-2.5 text-sm font-semibold', mobilPanel === id ? 'border-b-2 border-birincil text-birincil-koyu' : 'text-soluk')}><Ik className="h-4 w-4" aria-hidden />{et}</button>
         ))}
       </div>
 
       <div className="grid min-h-0 flex-1 gap-3 p-2 sm:p-3 lg:grid-cols-[1fr_320px]">
-        <section aria-label="Beyaz tahta" className={cx('min-h-0 overflow-hidden rounded-2xl border border-kenar bg-white', mobilPanel !== 'tahta' && 'hidden lg:block')}>
-          <Tahta soket={soket} baslangic={cizimler} saltOkunur={gozlemci} benimId={benimId} />
+        <section aria-label={karsiEkran && anaGorunum === 'ekran' ? 'Paylaşılan ekran' : 'Beyaz tahta'} className={cx('flex min-h-0 flex-col overflow-hidden rounded-2xl border border-kenar bg-white', mobilPanel === 'sohbet' && 'hidden lg:flex')}>
+          {karsiEkran && (
+            <div className="flex items-center justify-between gap-2 border-b border-kenar bg-acikmavi px-3 py-2 text-xs font-semibold text-lacivert">
+              <span className="flex items-center gap-1.5"><MonitorUp className="h-4 w-4 text-birincil" aria-hidden />{karsi.gorunen_ad} ekranını paylaşıyor</span>
+              <div className="hidden gap-1 lg:flex" role="group" aria-label="Ana alan görünümü">
+                <button type="button" onClick={() => setAnaGorunum('ekran')} className={cx('rounded-lg px-2.5 py-1 transition', anaGorunum === 'ekran' ? 'bg-birincil text-white' : 'bg-white text-lacivert hover:bg-white/80')}>Ekran</button>
+                <button type="button" onClick={() => setAnaGorunum('tahta')} className={cx('rounded-lg px-2.5 py-1 transition', anaGorunum === 'tahta' ? 'bg-birincil text-white' : 'bg-white text-lacivert hover:bg-white/80')}>Tahta</button>
+              </div>
+            </div>
+          )}
+          <div className={cx('relative min-h-0 flex-1 items-center justify-center bg-[#0F1E33]', karsiEkran && mobilPanel === 'ekran' ? 'flex' : 'hidden', karsiEkran && anaGorunum === 'ekran' ? 'lg:flex' : 'lg:hidden')}>
+            <video ref={uzakEkranRef} autoPlay playsInline muted className="h-full w-full object-contain" aria-label={`${karsi.gorunen_ad} paylaşılan ekranı`} />
+          </div>
+          <div className={cx('min-h-0 flex-1', karsiEkran && mobilPanel === 'ekran' ? 'hidden' : 'block', karsiEkran && anaGorunum === 'ekran' ? 'lg:hidden' : 'lg:block')}>
+            <Tahta soket={soket} baslangic={cizimler} saltOkunur={gozlemci} benimId={benimId} />
+          </div>
         </section>
         <aside className={cx('flex min-h-0 flex-col gap-3', mobilPanel !== 'sohbet' && 'hidden lg:flex')} aria-label="Katılımcılar ve sohbet">
           {gozlemci ? (
@@ -255,8 +366,8 @@ function Oda({ bilgi, yerelAkis, ayar, bitti }: { bilgi: OdaBilgi; yerelAkis: Me
             </Kart>
           ) : (
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-              <VideoKutusu akis={uzakVideoGoster || karsiMedya?.mikrofon ? rtc.uzakAkis : null} ad={karsi.gorunen_ad} harfler={karsi.bas_harfler} kamera={uzakVideoGoster} mikrofon={karsiMedya?.mikrofon ?? false} etiket={`${karsi.gorunen_ad} görüntüsü`} />
-              <VideoKutusu akis={yerelAkis} ad="Siz" harfler={kullanici!.gorunen_ad.split(' ').map((p) => p[0]).join('').slice(0, 2)} sessiz ayna kamera={kamera && !dusukBant && !karsiMedya?.dusuk_bant} mikrofon={mikrofon && !!yerelAkis?.getAudioTracks().length} etiket="Sizin görüntünüz" />
+              <VideoKutusu akis={uzakVideoGoster || karsiMedya?.mikrofon ? rtc.uzakAkis : null} ad={karsiEkran ? `${karsi.gorunen_ad} (ekran)` : karsi.gorunen_ad} harfler={karsi.bas_harfler} kamera={uzakVideoGoster} mikrofon={karsiMedya?.mikrofon ?? false} sigdir={karsiEkran ? 'contain' : 'cover'} etiket={`${karsi.gorunen_ad} görüntüsü`} />
+              <VideoKutusu akis={ekranPaylasimi && ekranAkisi ? ekranAkisi : yerelAkis} ad={ekranPaylasimi ? 'Ekranınız paylaşılıyor' : 'Siz'} harfler={kullanici!.gorunen_ad.split(' ').map((p) => p[0]).join('').slice(0, 2)} sessiz ayna={!ekranPaylasimi} sigdir={ekranPaylasimi ? 'contain' : 'cover'} kamera={ekranPaylasimi ? !dusukBant : kamera && !dusukBant && !karsiMedya?.dusuk_bant} mikrofon={mikrofon && !!yerelAkis?.getAudioTracks().length} etiket={ekranPaylasimi ? 'Paylaştığınız ekran önizlemesi' : 'Sizin görüntünüz'} />
             </div>
           )}
           {!gozlemci && !karsiOdada && <p className="rounded-xl bg-white p-3 text-center text-xs text-soluk shadow-kart">{karsi.gorunen_ad} henüz odaya katılmadı.</p>}
@@ -269,7 +380,17 @@ function Oda({ bilgi, yerelAkis, ayar, bitti }: { bilgi: OdaBilgi; yerelAkis: Me
       <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-kenar bg-white px-3 py-2.5" aria-label="Etüt kontrolleri">
         {!gozlemci && (<>
           <Buton varyant={mikrofon ? 'ikincil' : 'tehlike'} ikon={mikrofon ? Mic : MicOff} onClick={() => setMikrofon(!mikrofon)} disabled={!yerelAkis?.getAudioTracks().length} aria-pressed={!mikrofon}>{mikrofon ? 'Sesi kapat' : 'Sesi aç'}</Buton>
-          <Buton varyant={kamera && !dusukBant ? 'ikincil' : 'cerceve'} ikon={kamera && !dusukBant ? Video : VideoOff} onClick={() => setKamera(!kamera)} disabled={!yerelAkis?.getVideoTracks().length || dusukBant} aria-pressed={!kamera}>{kamera ? 'Kamerayı kapat' : 'Kamerayı aç'}</Buton>
+          <Buton varyant={kamera && !dusukBant ? 'ikincil' : 'cerceve'} ikon={kamera && !dusukBant ? Video : VideoOff} onClick={() => setKamera(!kamera)} disabled={!yerelAkis?.getVideoTracks().length || dusukBant || ekranPaylasimi} aria-pressed={!kamera}>{kamera ? 'Kamerayı kapat' : 'Kamerayı aç'}</Buton>
+          <Buton
+            varyant={ekranPaylasimi ? 'birincil' : 'cerceve'}
+            ikon={ekranPaylasimi ? MonitorOff : MonitorUp}
+            onClick={() => { if (ekranPaylasimi) void ekranPaylasiminiDurdur(); else void ekranPaylasiminiBaslat(); }}
+            disabled={!ekranDestegi || dusukBant}
+            aria-pressed={ekranPaylasimi}
+            title={!ekranDestegi ? 'Tarayıcınız ekran paylaşımını desteklemiyor.' : dusukBant ? 'Düşük bant modunda ekran paylaşılamaz.' : undefined}
+          >
+            {ekranPaylasimi ? 'Paylaşımı durdur' : 'Ekranı paylaş'}
+          </Buton>
           <Buton varyant={dusukBant ? 'ikincil' : 'cerceve'} ikon={dusukBant ? WifiOff : Wifi} onClick={() => setDusukBant(!dusukBant)} aria-pressed={dusukBant} title="Görüntüyü kapatıp yalnızca sesle devam eder">{dusukBant ? 'Düşük bant açık' : 'Düşük bant'}</Buton>
           {rtc.durum !== 'bagli' && karsiOdada && <Buton varyant="cerceve" ikon={RefreshCw} onClick={rtc.yenidenDene}>Bağlantıyı yenile</Buton>}
           <Buton varyant="tehlike" ikon={PhoneOff} onClick={() => setBitirOnay(true)}>Etüdü bitir</Buton>

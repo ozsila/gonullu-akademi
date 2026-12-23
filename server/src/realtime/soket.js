@@ -205,7 +205,12 @@ export function soketSunucusu(httpSunucu) {
     });
     socket.on('medya:durum', async (durum = {}) => {
       if (!oda()) return;
-      socket.data.medya = { kamera: Boolean(durum.kamera), mikrofon: Boolean(durum.mikrofon), dusuk_bant: Boolean(durum.dusuk_bant) };
+      socket.data.medya = {
+        kamera: Boolean(durum.kamera),
+        mikrofon: Boolean(durum.mikrofon),
+        dusuk_bant: Boolean(durum.dusuk_bant),
+        ekran_paylasimi: Boolean(durum.ekran_paylasimi),
+      };
       await katilimcilariYayinla(oda());
     });
 

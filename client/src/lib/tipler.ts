@@ -73,3 +73,32 @@ export interface Kitap {
 }
 
 export interface Bildirim { bildirim_id: number; tur: string; baslik: string; icerik: string | null; baglanti: string | null; okundu: boolean; olusturma_tarihi: string }
+
+export interface HizliRandevuTalebi {
+  talep_id: number;
+  brans_adi: string;
+  sinav_turu: SinavTuru;
+  baslangic_zamani: string;
+  bitis_zamani: string;
+  sure_dakika: number;
+  durum: 'beklemede' | 'kabul_edildi' | 'iptal' | 'suresi_doldu';
+  oturum_id: number | null;
+  oturum_durumu: string | null;
+  egitmen: { gorunen_ad: string; bas_harfler: string } | null;
+  iptal_nedeni: string | null;
+  iptal_edilebilir: boolean;
+  kabul_tarihi: string | null;
+  olusturma_tarihi: string;
+}
+
+export interface AcikHizliTalep {
+  talep_id: number;
+  brans_adi: string;
+  sinav_turu: SinavTuru;
+  baslangic_zamani: string;
+  bitis_zamani: string;
+  sure_dakika: number;
+  ogrenci: { gorunen_ad: string; bas_harfler: string; sinav_turu: SinavTuru; sinif: string | null };
+  cakisma_var: boolean;
+  olusturma_tarihi: string;
+}

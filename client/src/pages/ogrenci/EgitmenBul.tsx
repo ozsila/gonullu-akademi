@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Search, CalendarPlus, Sparkles, Users, Clock, GraduationCap, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import { Search, CalendarPlus, Sparkles, Users, Clock, GraduationCap, SlidersHorizontal, RotateCcw, Zap } from 'lucide-react';
 import { Avatar, Buton, Kart, Rozet, Secim, SayfaBasligi, BosDurum, HataKutusu, Iskelet, YildizGoster, OnayKutusu } from '../../components/ui';
 import { RandevuModal } from '../../components/ortak/RandevuModal';
 import { HizliEslesModal } from '../../components/ortak/HizliEslesModal';
+import { HizliRandevuModal } from '../../components/ortak/HizliRandevuModal';
 import { useVeri } from '../../lib/useVeri';
 import { useKimlik } from '../../context/Kimlik';
 import { tarihSaat } from '../../lib/bicim';
@@ -21,6 +22,7 @@ export default function EgitmenBul() {
   const [musait, setMusait] = useState(true);
   const [randevu, setRandevu] = useState<number | null>(null);
   const [hizli, setHizli] = useState(false);
+  const [hizliRandevu, setHizliRandevu] = useState(false);
   const sorgu = useMemo(() => {
     const p = new URLSearchParams();
     if (brans) p.set('brans', brans);
@@ -35,7 +37,7 @@ export default function EgitmenBul() {
 
   return (
     <div>
-      <SayfaBasligi baslik="Eğitmen Bul" aciklama="Doğrulanmış gönüllü eğitmenleri filtrele ve 60 dakikalık birebir etüt randevusu oluştur." eylem={<Buton ikon={Sparkles} onClick={() => setHizli(true)}>Hızlı Eşleş</Buton>} />
+      <SayfaBasligi baslik="Eğitmen Bul" aciklama="Doğrulanmış gönüllü eğitmenleri filtrele ve 60 dakikalık birebir etüt randevusu oluştur." eylem={<div className="flex flex-wrap gap-2"><Buton ikon={Zap} onClick={() => setHizliRandevu(true)}>Hızlı Randevu</Buton><Buton varyant="cerceve" ikon={Sparkles} onClick={() => setHizli(true)}>Hızlı Eşleş</Buton></div>} />
       <Kart className="mb-6 p-5">
         <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-lacivert"><SlidersHorizontal className="h-4 w-4" aria-hidden />Filtreler</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -90,6 +92,7 @@ export default function EgitmenBul() {
       )}
       {randevu && <RandevuModal egitmenId={randevu} varsayilanBrans={brans || undefined} kapat={() => setRandevu(null)} tamamlandi={yenile} />}
       {hizli && <HizliEslesModal kapat={() => setHizli(false)} tamamlandi={yenile} />}
+      {hizliRandevu && <HizliRandevuModal varsayilanBrans={brans || undefined} kapat={() => setHizliRandevu(false)} tamamlandi={yenile} />}
       <span className="sr-only"><Search aria-hidden /></span>
     </div>
   );

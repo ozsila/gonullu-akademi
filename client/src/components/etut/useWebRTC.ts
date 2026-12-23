@@ -19,6 +19,7 @@ export function useWebRTC({ soket, etkin, teklifci, yerelAkis, iceSunuculari, ka
   const [durum, setDurum] = useState<BaglantiDurumu>('bekleniyor');
   const yerel = useRef(yerelAkis);
   yerel.current = yerelAkis;
+  const ekranIzi = useRef<MediaStreamTrack | null>(null);
   const ice = useRef(iceSunuculari);
   ice.current = iceSunuculari;
 
@@ -39,7 +40,15 @@ export function useWebRTC({ soket, etkin, teklifci, yerelAkis, iceSunuculari, ka
     pc.current = p;
     const akis = yerel.current;
     const turler = new Set<string>();
-    akis?.getTracks().forEach((t) => { p.addTrack(t, akis); turler.add(t.kind); });
+    akis?.getTracks().forEach((t) => {
+      const iz = t.kind === 'video' && ekranIzi.current ? ekranIzi.current : t;
+      p.addTrack(iz, akis);
+      turler.add(t.kind);
+    });
+    if (!turler.has('video') && ekranIzi.current) {
+      p.addTrack(ekranIzi.current, akis || new MediaStream([ekranIzi.current]));
+      turler.add('video');
+    }
     if (teklifci) {
       // Yerel cihaz yoksa da karşı tarafın görüntü/sesini alabilmek için
       if (!turler.has('audio')) p.addTransceiver('audio', { direction: 'recvonly' });
@@ -123,9 +132,35 @@ export function useWebRTC({ soket, etkin, teklifci, yerelAkis, iceSunuculari, ka
   useEffect(() => {
     if (!etkin || !pc.current) return;
     const mevcut = pc.current.getSenders().map((s) => s.track?.id).filter(Boolean).sort().join();
-    const yeni = (yerelAkis?.getTracks() || []).map((t) => t.id).sort().join();
+    const beklenen = (yerelAkis?.getTracks() || []).map((t) => (t.kind === 'video' && ekranIzi.current ? ekranIzi.current.id : t.id));
+    if (ekranIzi.current && !beklenen.includes(ekranIzi.current.id)) beklenen.push(ekranIzi.current.id);
+    const yeni = beklenen.sort().join();
     if (mevcut !== yeni) yenidenDene();
   }, [yerelAkis, etkin, yenidenDene]);
+
+  /** Mevcut video göndericisini replaceTrack ile değiştirir (yeniden müzakere gerekmez). */
+  const videoTrackDegistir = useCallback(async (yeniTrack: MediaStreamTrack | null) => {
+    ekranIzi.current = yeniTrack;
+    const p = pc.current;
+    if (!p) return;
+    const videoTr = p.getTransceivers().find((t) => t.receiver.track?.kind === 'video');
+    const sender = videoTr?.sender || p.getSenders().find((s) => s.track?.kind === 'video');
+    const hedef = yeniTrack ?? yerel.current?.getVideoTracks()[0] ?? null;
+    if (sender) {
+      if (videoTr && hedef && (videoTr.direction === 'recvonly' || videoTr.direction === 'inactive')) {
+        videoTr.direction = 'sendrecv';
+        await sender.replaceTrack(hedef);
+        await yenidenDene();
+        return;
+      }
+      await sender.replaceTrack(hedef);
+      return;
+    }
+    if (hedef) {
+      p.addTrack(hedef, yerel.current || new MediaStream([hedef]));
+      await yenidenDene();
+    }
+  }, [yenidenDene]);
 
   useEffect(() => () => kapat(), [kapat]);
 
@@ -138,5 +173,5 @@ export function useWebRTC({ soket, etkin, teklifci, yerelAkis, iceSunuculari, ka
     return rtt;
   }, []);
 
-  return { uzakAkis, durum, kapat, rttOlc, yenidenDene };
+  return { uzakAkis, durum, kapat, rttOlc, yenidenDene, videoTrackDegistir };
 }
