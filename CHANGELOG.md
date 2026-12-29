@@ -26,6 +26,7 @@ Ekip özellikleri, bu özelliklerin incelenmesi ve ekip kural seti.
 ### Düzeltildi
 - **Ekran paylaşımı, düşük bant:** Karşı taraf düşük bant modundayken paylaşılan ekran görüntüsü tam hızda göndermeye devam ediyordu (3 saniyede ~188 KB). Kamera için geçerli olan kural ekran paylaşımına da uygulandı; artık yalnızca seyrek boş kare gidiyor (~25 KB). `client/src/pages/etut/CanliEtutOdasi.tsx`.
 - **Koyu mod, KVKK sayfası:** Bilgi sayfalarındaki başlıklar koyu zeminde koyu mor kaldığı için okunmuyordu (kontrast 1,29:1). Koyu mod kuralı eklendi. `client/src/index.css`.
+- **API testi, saate bağlı çakışma:** `tests/yardimci.js` içindeki `dilimOlustur`, testin çalıştığı saate göre tam saat başına denk gelebiliyor ve aynı eğitmenin haftalık dilimiyle çakışıyordu. CI'ın ilk çalışmasında (Salı 09:36 UTC) yakalandı. Saat başına denk gelen test dilimi 1 dakika kaydırılıyor.
 - **E2E testi `akislar.cjs`:** Randevunun hangi eğitmene gittiğini sabit varsayıyordu; eğitmen listesinin sırası değiştiğinde onay adımını sessizce atlıyordu. Eğitmen artık randevu mesajından bulunuyor.
 
 ### Kaldırıldı
