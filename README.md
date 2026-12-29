@@ -3,9 +3,13 @@
 Sevgi evlerinde kalan ve LGS / TYT / AYT'ye hazırlanan öğrencileri gönüllü eğitmenlerle **ücretsiz, 60 dakikalık birebir online etütlerde** buluşturan ve ikinci el sınav kitaplarının **ücretsiz paylaşılmasını** sağlayan platform.
 
 * **Roller:** Öğrenci · Gönüllü Eğitmen · Kitap Bağışçısı · Kurum Yöneticisi (sevgi evi)
-* **Canlı etüt:** WebRTC görüntü/ses + Socket.io sohbet + ortak beyaz tahta, sunucu saatine bağlı 60:00 sayaç, süre dolunca otomatik bitiş ve değerlendirme
+* **Canlı etüt:** WebRTC görüntü/ses + **ekran paylaşımı** + Socket.io sohbet + ortak beyaz tahta, sunucu saatine bağlı 60:00 sayaç, süre dolunca otomatik bitiş ve değerlendirme
+* **Hızlı randevu:** Öğrenci saat başı için talep açar; branşı ve seviyesi uyan doğrulanmış eğitmenlerden ilk kabul edenle oda oluşur
+* **Görünüm:** Mor tema ve kalıcı **koyu mod** (açık ve koyu modda WCAG 2.1 AA taraması 0 ihlal)
 * **Kitap paylaşımı:** kapak ve iç sayfa fotoğrafı zorunlu ilanlar, kurum onayı, talep → adres onayı → yolda → teslim akışı
 * **Kapsam dışı (bilinçli olarak yok):** ücretli üyelik, kart/sanal POS, nakdî bağış, kargo API'si, yapay zekâ soru çözücü, kontrolsüz kişisel iletişim
+
+> **Ekip belgeleri:** [RULES.md](RULES.md) (bağlayıcı kurallar) · [ROADMAP.md](ROADMAP.md) (görevler ve sürümler) · [PHASES.md](PHASES.md) (fazlar) · [SECURITY.md](SECURITY.md) (güvenlik ve gerçek durum) · [CHANGELOG.md](CHANGELOG.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/TEAM.md](docs/TEAM.md) · [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)
 
 > **Not:** İstemde atıf yapılan *Proje Analiz ve Tasarım Raporu* (s. 11–12 ekran taslakları, s. 13 ER diyagramı) bu çalışmaya iletilmedi. Arayüz ve veri modeli, istem metnindeki tanımlar esas alınarak tasarlandı. Rapor sağlanırsa farklar karşılaştırılıp giderilmelidir.
 
@@ -49,16 +53,18 @@ gonullu-akademi/
 │   ├── src/components/     ui/, layout/, ortak/, etut/ (Tahta, Sohbet, useWebRTC)
 │   └── Dockerfile          derleme + nginx imajı
 ├── server/                 Express + Socket.io API
-│   ├── migrations/         001_temel_sema.sql
-│   ├── src/routes/         kimlik, genel, egitmenler, takvim, oturumlar, kitaplar, talepler, mesajlar, bildirimler, profil, kurum
+│   ├── migrations/         001_temel_sema.sql, 002_hizli_randevu.sql
+│   ├── src/routes/         kimlik, genel, egitmenler, takvim, oturumlar, hizliRandevular, kitaplar, talepler, mesajlar, bildirimler, profil, kurum
 │   ├── src/realtime/       soket.js (oda, sinyal, sohbet, tahta, sayaç)
 │   ├── src/lib/            gizlilik (ad maskeleme), mesajFiltresi, dosya (imza kontrolü), denetim, etut ...
 │   ├── src/cli/            kurum-onayla.js
 │   ├── scripts/            yuk-testi.js, yedekle.sh
-│   └── tests/              API ve canlı etüt testleri
-├── e2e/                    Playwright betikleri (gezinti, akışlar, canlı oda, mobil, axe, performans)
+│   └── tests/              API, canlı etüt ve hızlı randevu testleri
+├── e2e/                    Playwright betikleri (gezinti, akışlar, hızlı randevu, canlı oda, ekran paylaşımı, mobil, axe, performans)
 ├── deploy/nginx/           gonullu-akademi.conf.template
-├── docs/TEST-RAPORU.md     ölçülen test sonuçları
+├── docs/                   TEST-RAPORU, ARCHITECTURE, TEAM, CONTRIBUTING
+├── .github/                CI iş akışı, PR şablonu, CODEOWNERS
+├── RULES.md · ROADMAP.md · PHASES.md · SECURITY.md · CHANGELOG.md
 └── docker-compose.yml
 ```
 
@@ -184,20 +190,21 @@ Tarayıcı ──HTTPS/WSS (TLS 1.3)──► Nginx ──► /api, /socket.io �
 * **Bağlantı dayanıklılığı:**
   * Socket kopup yeniden bağlanınca oda yeniden kurulur, tahta ve sohbet geçmişi yeniden yüklenir.
   * WebRTC bağlantısı 6 s `disconnected` kalırsa ya da `failed` olursa ICE yeniden başlatılır.
-* **Düşük bant modu** görüntüyü kapatıp yalnızca sesi bırakır; karşı tarafa da görüntü göndermemesi bildirilir.
+* **Düşük bant modu** görüntüyü kapatıp yalnızca sesi bırakır; karşı tarafa da görüntü (kamera **ve** paylaşılan ekran) göndermemesi bildirilir.
+* **Ekran paylaşımı:** Ekran izi, kameranın yerine `replaceTrack` ile gönderilir (yeniden müzakere gerekmez). Karşı tarafta paylaşılan ekran büyük görünümde açılır. Tarayıcı desteklemiyorsa (ör. çoğu mobil tarayıcı) düğme devre dışıdır.
 * **Beyaz tahta:**
   * 1600×1000 sanal tuval üzerinde vektör çizimler tutulur. Araçlar: kalem, silgi, çizgi, dikdörtgen, daire, renk ve kalınlık. Ctrl+Z ile kişi kendi çizimini geri alır.
   * Çizimler sunucuda tutulur ve oturum bitince JSON olarak saklanır. Kurum, Etüt Takibi'nden önizleme olarak görebilir.
 * **Zamanlanmış görevler:**
-  * Dakikalık: etüt hatırlatmaları; süresi dolan ya da katılımsız etütlerin kapatılması.
+  * Dakikalık: etüt hatırlatmaları; süresi dolan ya da katılımsız etütlerin kapatılması; başlangıç saati geçen ve kabul edilmeyen hızlı randevu taleplerinin "süresi doldu" yapılması.
   * Günlük: saklama süresi dolan denetim, sohbet ve bildirim kayıtlarının silinmesi (`SAKLAMA_*_GUN`).
 * **Yatay ölçek:** Tek API süreci 250 eşzamanlı etüdü (500 soket) ölçülen değerlerle karşıladı (bkz. test raporu). Birden çok API kopyası için Socket.io Redis adapter'ı eklenmelidir. Oda durumu şu an süreç belleğinde tutuluyor.
 
 ## Veri modeli
 
-PostgreSQL 16, 3NF. Şema `server/migrations/001_temel_sema.sql` dosyasında.
+PostgreSQL 16, 3NF. Şema `server/migrations/` klasöründe: `001_temel_sema.sql` ve `002_hizli_randevu.sql`. Ayrıntı: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#4-veri-modeli).
 
-* **Ana tablolar:** `sevgi_evleri_kurumlar`, `kullanicilar`, `etut_oturumlari`, `musaitlik_takvimi`, `kitaplar`, `kitap_talepleri`
+* **Ana tablolar:** `sevgi_evleri_kurumlar`, `kullanicilar`, `etut_oturumlari`, `musaitlik_takvimi`, `hizli_randevu_talepleri`, `kitaplar`, `kitap_talepleri`
 * **Rol profilleri:** `ogrenci_profilleri`, `egitmen_profilleri`, `egitmen_branslari`, `egitmen_seviyeleri`, `egitmen_belgeleri`, `bagisci_profilleri`
 * **Destek tabloları:** `kitap_gorselleri`, `degerlendirmeler`, `mesajlar`, `bildirimler`, `denetim_kayitlari`, `sifre_sifirlama`, `iletisim_mesajlari`
 
@@ -215,7 +222,7 @@ PostgreSQL 16, 3NF. Şema `server/migrations/001_temel_sema.sql` dosyasında.
 | Ağ erişimi | Geliştirme modunda API yalnızca `127.0.0.1` adresini dinler; aynı Wi-Fi'deki başka cihazlar erişemez. Üretimde yalnızca Nginx üzerinden yayınlanır. |
 | Oturum güvenliği | httpOnly + Secure + SameSite=Strict çerez. CSRF için zorunlu `X-Requested-With` başlığı. Giriş deneme sınırı IP ve hesap başına ayrı tutulur (sevgi evinde birçok öğrenci aynı IP'yi paylaşır). |
 | Dosya yükleme | MIME **ve dosya imzası (magic byte)** denetimi, boyut sınırı, rastgele dosya adı. Belgeler herkese açık dizinin dışında tutulur. |
-| Rol tabanlı erişim | Her uç nokta rol ve sahiplik denetimi yapar. Kurum yöneticisi yalnızca kendi sevgi evinin verisini görür. |
+| Rol tabanlı erişim | Her uç nokta rol ve sahiplik denetimi yapar. Kurum yöneticisi yalnızca kendi sevgi evinin öğrenci ve etüt verisini görür (eğitmen belgeleri istisnası: [SECURITY.md R-1](SECURITY.md#13-bilinen-riskler-ve-açık-kararlar)). |
 | Denetim kaydı | Giriş, onay/ret, belge görüntüleme, gözlemci girişi, etüt iptali, ilan onayı ve teslimat değişiklikleri `denetim_kayitlari` tablosuna yazılır ve Güvenlik ve Denetim ekranında listelenir. |
 | Kayıt yok | Etütlerin ses ve görüntüsü **kaydedilmez**. Arayüz de kayıt yapılıyormuş gibi bir izlenim vermez. |
 | İstatistikler | Panellerdeki sayılar canlı veritabanı sorgularından gelir. Veri yoksa sıfır ya da "henüz veri yok" gösterilir. Demo verisi demo şeridiyle işaretlenir. |
@@ -224,7 +231,7 @@ PostgreSQL 16, 3NF. Şema `server/migrations/001_temel_sema.sql` dosyasında.
 
 ```bash
 # API birim/entegrasyon testleri (TEST_DATABASE_URL veritabanını her çalıştırmada sıfırlar)
-cd server && npm test                       # 41 test
+cd server && npm test                       # 50 test
 
 # Yük testi: 250 etüt odası = 500 Socket.io istemcisi + HTTP yükü (test veritabanını kullanır)
 cd server && npm run test:yuk -- 250
@@ -233,8 +240,10 @@ cd server && npm run test:yuk -- 250
 cd e2e && npm install
 E2E_BASE=http://localhost:5173 node gezinti.cjs          # tüm sayfalar ve 4 rol paneli
 E2E_BASE=http://localhost:5173 node akislar.cjs          # randevu, müsaitlik, ilan, talep, teslimat, mesaj filtresi, onaylar
+E2E_BASE=http://localhost:5173 node hizli-randevu.cjs    # hızlı randevu: talep → kabul → iki tarafta görünür
 node canli.cjs <etut-id>                                  # iki tarayıcıyla canlı oda (seed -- --canli)
-E2E_BASE=http://localhost:5173 node axe.cjs              # WCAG 2.1 A/AA, 35 sayfa
+node ekran-paylasimi.cjs <etut-id>                        # ekran paylaşımı + düşük bant (seed -- --canli)
+E2E_BASE=http://localhost:5173 node axe.cjs              # WCAG 2.1 A/AA, 35 sayfa (KOYU=1 ile koyu modda)
 E2E_BASE=http://localhost:4173 node perf.cjs             # LCP/FCP (npm run build && npm run preview)
 # Docker yığınına karşı: E2E_BASE=https://alan-adi  (yerel öz imzalı sertifika için E2E_GUVENSIZ_SERTIFIKA=1)
 ```
@@ -262,9 +271,11 @@ docker compose exec -T db pg_restore --clean --if-exists -U gonullu -d gonullu_a
 
 * **Tasarım raporu:** Rapor (ekran taslakları ve ER diyagramı) iletilmedi. Raporla birebir uyum doğrulanmadı.
 * **TURN:** TURN sunucusu olmadan bazı ağlarda görüntülü bağlantı kurulamaz. Sohbet ve tahta Socket.io üzerinden çalışmaya devam eder.
-* **Gecikme ölçümü:** 150 ms altı gecikme hedefi sunucu tarafında ölçüldü: tahta olaylarında p95 1,3 ms, yerel ağda. Gerçek uçtan uca gecikme kullanıcıların ağına bağlıdır. Oda, bağlantı rozetinde ölçülen RTT'yi gösterir.
+* **Gecikme ölçümü:** 150 ms altı gecikme hedefi sunucu tarafında ölçüldü: tahta olaylarında p95 1,3–1,8 ms (ölçümler arasında), yerel ağda. Gerçek uçtan uca gecikme kullanıcıların ağına bağlıdır. Oda, bağlantı rozetinde ölçülen RTT'yi gösterir.
 * **Yük testi:** Yük testi tek makinede yapıldı. Üretim donanımında 250 eşzamanlı etütle yeniden çalıştırılmalıdır (`npm run test:yuk`).
 * **Yatay ölçek:** Birden fazla API kopyası için Socket.io Redis adapter'ı gerekir.
 * **E-posta:** SMTP tanımlanmadan e-posta gönderilmez.
 * **Hukuki metinler:** KVKK aydınlatma metni ve açık rıza metinleri kurumun hukuk birimince gözden geçirilmelidir. Uygulamadaki metinler taslaktır.
 * **Kurum doğrulaması:** Kurumun resmî doğrulaması çevrim dışı yapılmalıdır. Uygulama bunu otomatik yapmaz.
+* **Eğitmen belgelerine erişim:** Eğitmenler bir kuruma bağlı olmadığından her kurum yöneticisi tüm eğitmenlerin belgelerini görebilir. Karar bekliyor (SECURITY.md R-1, ROADMAP G-07).
+* **Tüm açık riskler ve gerçek güvenlik durumu:** [SECURITY.md §12–13](SECURITY.md#12-gerçek-güvenlik-durumu).

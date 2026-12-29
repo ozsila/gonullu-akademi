@@ -14,7 +14,7 @@ const SAYFALAR = {
   let toplam = 0;
   for (const [kim, yollar] of Object.entries(SAYFALAR)) {
     const bag = await t.newContext({ bypassCSP: true, ignoreHTTPSErrors: !!process.env.E2E_GUVENSIZ_SERTIFIKA, viewport: { width: 1366, height: 860 } });
-    const p = await bag.newPage();
+    const p = await bag.newPage(); if (process.env.KOYU) await bag.addInitScript(() => { try { localStorage.setItem('tema', 'koyu'); } catch { /* yok say */ } }); // KOYU=1: koyu modda denetle
     if (kim !== 'anonim') {
       await p.goto(B + '/giris');
       await p.locator('input[type=email]').fill(kim);

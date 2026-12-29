@@ -24,12 +24,18 @@ const toast = async (p) => (await p.locator('[role=status], [role=alert]').allTe
   await m.getByRole('radiogroup', { name: 'Saat dilimi' }).getByRole('radio').first().click();
   await m.getByRole('button', { name: 'Randevuyu Onayla' }).click();
   await og.waitForTimeout(800);
-  console.log('Randevu:', await toast(og));
+  const randevuMesaji = await toast(og);
+  console.log('Randevu:', randevuMesaji);
   await og.goto(B + '/ogrenci/etut-programim');
+  await og.waitForLoadState('networkidle');
   console.log('Öğrenci programında "Onay bekliyor":', await og.getByText('Onay bekliyor').count());
 
-  const eg = await giris(t, 'egitmen@demo.test');
+  // Randevu, katalogdaki ilk eğitmene gider; sıralama değişebileceği için eğitmeni mesajdan bul
+  const EGITMENLER = { 'Ahmet Y.': 'egitmen@demo.test', 'Selin A.': 'egitmen2@demo.test', 'Can Ö.': 'egitmen3@demo.test', 'Ayşe Nur Ç.': 'egitmen4@demo.test', 'Burak Ş.': 'egitmen5@demo.test' };
+  const egitmenAdi = Object.keys(EGITMENLER).find((ad) => randevuMesaji.includes(ad)) || 'Ahmet Y.';
+  const eg = await giris(t, EGITMENLER[egitmenAdi]);
   await eg.goto(B + '/egitmen/randevular');
+  await eg.waitForLoadState('networkidle');
   const onayla = eg.getByRole('button', { name: 'Onayla' });
   console.log('Eğitmen bekleyen talep sayısı:', await onayla.count());
   if (await onayla.count()) { await onayla.first().click(); await eg.waitForTimeout(700); console.log('Onay:', await toast(eg)); }

@@ -1,0 +1,67 @@
+# Her PR'da ve main'e her gönderimde testleri otomatik çalıştırır.
+# Kural: bu iş akışı kırmızıyken PR birleştirilmez (bkz. RULES.md).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sunucu:
+    name: Sunucu testleri (API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: gonullu
+          POSTGRES_PASSWORD: gonullu_dev   # yalnızca CI içindeki geçici test veritabanı
+          POSTGRES_DB: gonullu_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U gonullu -d gonullu_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://gonullu:gonullu_dev@localhost:5432/gonullu_test
+      - name: Bağımlılık güvenlik taraması
+        run: npm audit --omit=dev --audit-level=high
+
+  istemci:
+    name: İstemci (tip denetimi ve derleme)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Bağımlılık güvenlik taraması
+        run: npm audit --omit=dev --audit-level=high

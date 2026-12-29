@@ -1,0 +1,71 @@
+# Kod sahipliği: bu alanlara dokunan PR'larda ilgili kişiden otomatik inceleme istenir.
+# Modül dağılımı ve gerekçesi: docs/TEAM.md. Dağılım değişirse önce TEAM.md, sonra bu dosya güncellenir.
+# Not: main dal koruması açıktır, ancak "Require review from Code Owners" bilinçli olarak kapalıdır: modül A'nın tek
+# sahibi PR'ı açan kişi olduğunda PR birleştirilemezdi. Bu dosya şimdilik inceleyicileri otomatik ekler.
+# Kural: GitHub'da son eşleşen satır geçerlidir; genel kurallar üstte, özel kurallar altta durur.
+
+# Varsayılan (aşağıda eşleşmeyen her dosya): proje sahibi
+*                                       @ozsila
+
+# ── Modül A: Kimlik, güvenlik, kurum yönetimi, mesajlaşma, dağıtım — Özlem Sıla Yazıcı ──
+/server/src/config.js                   @ozsila
+/server/src/app.js                      @ozsila
+/server/src/db.js                       @ozsila
+/server/src/migrate.js                  @ozsila
+/server/src/middleware/                 @ozsila
+/server/src/lib/                        @ozsila
+/server/src/cli/                        @ozsila
+/server/src/routes/kimlik.js            @ozsila
+/server/src/routes/profil.js            @ozsila
+/server/src/routes/kurum.js             @ozsila
+/server/src/routes/mesajlar.js          @ozsila
+/server/migrations/                     @ozsila
+/server/scripts/                        @ozsila
+/client/src/pages/kurum/                @ozsila
+/client/src/pages/ortak/Mesajlar.tsx    @ozsila
+/client/src/pages/ortak/Profil.tsx      @ozsila
+/client/src/pages/genel/KimlikSayfalari.tsx @ozsila
+/deploy/                                @ozsila
+/docker-compose.yml                     @ozsila
+/.github/                               @ozsila
+/SECURITY.md                            @ozsila
+/RULES.md                               @ozsila
+
+# ── Modül B: Etüt, randevu, hızlı randevu, canlı oda, bildirimler — Ediba Uslu ──
+/server/src/routes/oturumlar.js         @usluediba
+/server/src/routes/hizliRandevular.js   @usluediba
+/server/src/routes/takvim.js            @usluediba
+/server/src/routes/egitmenler.js        @usluediba
+/server/src/routes/bildirimler.js       @usluediba
+/server/src/realtime/                   @usluediba
+/server/src/gorevler.js                 @usluediba
+/server/src/lib/etut.js                 @usluediba
+/server/src/lib/tahta.js                @usluediba
+/server/src/lib/bildirim.js             @usluediba
+/server/tests/                          @usluediba
+/client/src/components/etut/            @usluediba
+/client/src/pages/etut/                 @usluediba
+/client/src/pages/egitmen/              @usluediba
+/client/src/pages/ogrenci/EgitmenBul.tsx @usluediba
+/client/src/pages/ortak/EtutListesi.tsx @usluediba
+/client/src/pages/ortak/CanliEtutListe.tsx @usluediba
+/client/src/pages/ortak/Bildirimler.tsx @usluediba
+/client/src/components/ortak/HizliRandevuModal.tsx @usluediba
+
+# ── Modül C: Arayüz, tema, koyu mod, erişilebilirlik, kitap paylaşımı, E2E — Yeşim Şahintürk ──
+/server/src/routes/kitaplar.js          @yesimsahinturk
+/server/src/routes/talepler.js          @yesimsahinturk
+/server/src/routes/genel.js             @yesimsahinturk
+/client/src/index.css                   @yesimsahinturk
+/client/tailwind.config.js              @yesimsahinturk
+/client/src/components/ui/              @yesimsahinturk
+/client/src/components/layout/          @yesimsahinturk
+/client/src/pages/genel/AnaSayfa.tsx    @yesimsahinturk
+/client/src/pages/genel/BilgiSayfalari.tsx @yesimsahinturk
+/client/src/pages/genel/HataSayfalari.tsx @yesimsahinturk
+/client/src/pages/genel/KitapPaylasimiGenel.tsx @yesimsahinturk
+/client/src/pages/bagisci/              @yesimsahinturk
+/client/src/pages/ogrenci/OgrenciKitap.tsx @yesimsahinturk
+/client/src/pages/ogrenci/OgrenciPanel.tsx @yesimsahinturk
+/e2e/                                   @yesimsahinturk
+/docs/TEST-RAPORU.md                    @yesimsahinturk

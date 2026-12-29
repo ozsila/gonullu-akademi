@@ -5,9 +5,12 @@
   "scripts": {
     "gezinti": "node gezinti.cjs",
     "akislar": "node akislar.cjs",
+    "hizli-randevu": "node hizli-randevu.cjs",
     "mobil": "node mobil.cjs",
     "erisilebilirlik": "node axe.cjs",
-    "performans": "node perf.cjs"
+    "performans": "node perf.cjs",
+    "canli": "node canli.cjs",
+    "ekran-paylasimi": "node ekran-paylasimi.cjs"
   },
   "devDependencies": {
     "axe-core": "^4.10.0",

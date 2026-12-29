@@ -57,6 +57,9 @@ export async function girisYap(app, eposta, sifre = SIFRE) {
 
 export async function dilimOlustur(egitmenId, dakikaSonra, brans = 'Matematik') {
   const an = new Date(Math.round((Date.now() + dakikaSonra * 60_000) / 60_000) * 60_000);
+  // API'nin (tekil/haftalık) oluşturduğu dilimler hep saat başındadır. Testin çalıştığı saate göre
+  // bu dilim tam saat başına denk gelirse aynı eğitmende UNIQUE (egitmen_id, baslangic_zamani) çakışır.
+  if (an.getUTCMinutes() === 0) an.setUTCMinutes(1);
   const { rows } = await query('INSERT INTO musaitlik_takvimi (egitmen_id, brans_adi, baslangic_zamani) VALUES ($1,$2,$3) RETURNING takvim_id, baslangic_zamani', [egitmenId, brans, an]);
   return rows[0];
 }

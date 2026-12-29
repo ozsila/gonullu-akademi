@@ -37,6 +37,8 @@
 .dark .text-uyari-metin { color: #F2CC7A; }
 .dark .text-hata-metin { color: #FF9C9C; }
 .dark .hover\:text-lacivert:hover { color: #E9DDF7; }
+/* Bilgi sayfalarındaki (KVKK vb.) başlıklar [&_h2]:text-lacivert ile renklenir */
+.dark .\[\&_h2\]\:text-lacivert h2 { color: #E9DDF7; }
 
 /* Kenarlıklar ve üzerine gelme */
 .dark .border-kenar, .dark .border-kenar\/80, .dark .divide-kenar > * { border-color: #433A54; }
