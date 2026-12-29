@@ -1,13 +1,42 @@
 # Test Raporu
 
-**Ölçüm tarihi:** Aralık 2026
+**İlk ölçüm:** 12–23 Aralık 2026 (v0.1.x) · **Son ölçüm:** 29 Aralık 2026 (v0.2.0: hızlı randevu, ekran paylaşımı, mor tema, koyu mod dahil)
 **Ortam:** Linux, tek makine. API, PostgreSQL 16 ve tarayıcılar aynı makinede çalıştı.
 
 Bu nedenle ağ gecikmesi içeren hedefler, yalnızca sunucu tarafı ve benzetimli ağ koşullarıyla doğrulandı. Gerçek kullanıcı ağlarında yeniden ölçülmelidir.
 
+## 0. Son ölçüm özeti – 29 Aralık 2026 (v0.2.0)
+
+Ekibin PR #1 (hızlı randevu, ekran paylaşımı) ve PR #2 (mor tema, koyu mod) değişiklikleri birleştirildikten sonra **tüm** test seti yeniden çalıştırıldı.
+
+| Test | Sonuç |
+|---|---|
+| API testleri | **50 / 50** başarılı (önceki 41 + hızlı randevu 8 + ekran paylaşımı soket testi 1) |
+| Tip denetimi ve üretim derlemesi | Hatasız |
+| `npm audit --omit=dev` | Sunucu ve istemcide 0 açık |
+| `gezinti.cjs` | Tüm sayfalar açıldı, sorun 0 |
+| `akislar.cjs` | Tüm akışlar çalıştı (test betiğindeki bir hata düzeltildikten sonra, aşağıya bakın) |
+| `canli.cjs` (Docker + TLS üzerinden) | Sorun 0 |
+| `hizli-randevu.cjs` (yeni, Docker + TLS üzerinden) | **6 / 6** kontrol geçti |
+| `ekran-paylasimi.cjs` (yeni, Docker + TLS üzerinden) | **7 / 7** kontrol geçti (bulunan hata düzeltildikten sonra) |
+| `axe.cjs` açık mod, 35 sayfa | 0 ihlal |
+| `axe.cjs` **koyu mod**, 35 sayfa | 0 ihlal (bulunan hata düzeltildikten sonra) |
+| Ek ekranlar: hızlı randevu penceresi, etüt ön odası, canlı oda (açık + koyu) | 0 ihlal |
+| Yük testi, 250 oda | 500/500 soket, 146 321 tahta olayı **0 kayıp**, p95 **1,8 ms**, sohbet p95 5,8 ms, HTTP 1 245 istek/s, %54,7 CPU, 309 MB |
+| Performans (Docker + Nginx, yavaş profil) | LCP en çok **632 ms** (`/`) |
+| Docker yığını | TLS 1.2 reddedildi, HSTS/CSP/nosniff mevcut, `/uploads/ozel/...` → 404, sağlık denetimi `ok` |
+
+**Bu ölçümde bulunan ve düzeltilen hatalar:**
+
+1. **Ekran paylaşımı, düşük bant:** Karşı taraf düşük bant modunu açtığında paylaşılan ekran yine tam hızda gönderiliyordu: 3 saniyede ~188 000 bayt, normal paylaşımla aynı. Düzeltmeden sonra ~25 000 bayt; bu, kapatılmış video izinin gönderdiği seyrek boş karelerdir. `ekran-paylasimi.cjs` düzeltme geri alındığında **kalıyor**, düzeltmeyle **geçiyor**.
+2. **Koyu mod, `/kvkk`:** `h2` başlıkları koyu zeminde #3B1F6B renginde kaldı; kontrast 1,29:1 (gereken en az 3:1). Koyu mod kuralı eklendi; tarama 0 ihlal.
+3. **Test betiği `akislar.cjs`:** Randevunun her zaman aynı eğitmene gittiğini varsayıyordu. Eğitmen listesinin sırası değişince yanlış eğitmenle giriş yapıp onay adımını sessizce atlıyordu ("bekleyen talep: 0"). Eğitmen artık randevu mesajından bulunuyor.
+
+Aşağıdaki bölümler ilk ölçümün (v0.1.x) ayrıntılarıdır; değerler v0.2.0'da da geçerliliğini korudu veya yukarıda güncellendi.
+
 ## 1. API testleri (Vitest + Supertest)
 
-`cd server && npm test`: **41 / 41 başarılı.**
+`cd server && npm test`: v0.1.x'te **41 / 41**, v0.2.0'da **50 / 50 başarılı.**
 
 Kapsanan konular:
 
@@ -26,6 +55,11 @@ Kapsanan konular:
   * Tahta ve sohbet olayları.
   * 60 dakikada otomatik bitiş.
   * Değerlendirme.
+* Hızlı randevu (v0.2.0, `hizli-randevu.test.js`, 8 test):
+  * Saat başı olmayan ve geçmiş zamanlı talebin reddi; veritabanı kısıtları.
+  * Kimliksiz 401, CSRF başlığı olmadan 403, yanlış rol 403.
+  * Yalnızca aynı branş ve seviyedeki doğrulanmış eğitmenlere bildirim; öğrenci adının maskelenmesi.
+  * Günlük 3 etüt / bekleyen talep sınırı; iptal yetkileri; süre aşımı görevi; mevcut boş dilimin yeniden kullanılması.
 
 ## 2. Yük testi: 250 eşzamanlı etüt
 
@@ -63,7 +97,7 @@ Kapsanan konular:
 * Sohbet karşıya ulaştı; telefon numarası içeren mesaj engellendi.
 * Kurum gözlemcisi:
   * Katılımcılar gözlemci rozetini gördü.
-  * Gözlemcide video öğesi yoktu; tahta gözlemcide görüntülendi.
+  * Gözlemciye WebRTC sinyali iletilmediği için gözlemci görüntü ve ses almadı; tahta gözlemcide görüntülendi. (v0.2.0'dan itibaren sayfada ekran paylaşımı için boş ve gizli bir `<video>` öğesi bulunur; akış bağlanmaz.)
 * Düşük bant modunda görüntü karşı tarafta da kapandı.
 * Eğitmen "Etüdü bitir" deyince öğrencide bitiş ekranı açıldı; değerlendirme kaydedildi.
 * Sayfa hatası: **0**.
@@ -82,11 +116,13 @@ Kapsanan konular:
 
 ## 4. Erişilebilirlik: WCAG 2.1 A/AA (axe-core)
 
-`axe.cjs`: anonim kullanıcı ve 4 rol için **35 sayfa, 0 ihlal**.
+`axe.cjs`: anonim kullanıcı ve 4 rol için **35 sayfa, 0 ihlal**. v0.2.0'dan itibaren koyu modda da çalıştırılır: `KOYU=1 node axe.cjs` → 0 ihlal.
+
+İlk ölçüm (v0.1.x, mavi tema) bulguları:
 
 İlk taramada 11 ihlal türü bulundu. Hepsi giderildi:
 
-* **Kontrast:**
+* **Kontrast (mavi tema, artık kullanılmıyor):**
   * Birincil mavinin #1677C8 küçük metindeki oranı 4,29 idi. Küçük metinler için #1265AA kullanıldı.
   * Durum renklerine koyu metin tonları eklendi.
 * **Erişilebilir adlar:** Görünür etiketle uyumsuz `aria-label` değerleri düzeltildi.
@@ -130,3 +166,7 @@ Ek olarak:
 * Üretim donanımında yük testi. Aynı betik orada yeniden çalıştırılmalıdır.
 * Ekran okuyucu ile elle kullanılabilirlik testi. axe otomatik denetimi WCAG kriterlerinin yalnızca bir kısmını kapsar.
 * Gerçek SMTP ile e-posta teslimi.
+* Ekran paylaşımının Firefox, Safari ve mobil tarayıcılarda çalışması (yalnızca Chromium ile test edildi; G-05).
+* Koyu modun gerçek ekranlarda görsel değerlendirmesi (otomatik kontrast taraması dışında).
+
+Planlanan elle testler ve sorumluları: [ROADMAP.md](../ROADMAP.md) G-05, G-12, G-13, G-14, G-15.
