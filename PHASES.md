@@ -86,8 +86,8 @@ Görev kodları (G-xx) [ROADMAP.md](ROADMAP.md)'ye aittir.
 | Bitirme kriteri | Görev | Durum |
 |---|---|---|
 | Tüm testler yeşil (API, derleme, E2E, erişilebilirlik açık + koyu, yük, Docker) | – | ✅ 29 Aralık 2026, yerelde |
-| Kural seti ve belgeler `main`'de | Bu PR | 🔄 İnceleme bekliyor |
-| CI GitHub'da yeşil çalışıyor | G-02 | ⏳ Bu PR açılınca ilk kez çalışacak |
+| Kural seti ve belgeler `main`'de | PR #3 | 🔄 İnceleme bekliyor |
+| CI GitHub'da yeşil çalışıyor | G-02 | ✅ PR #3'te iki iş de yeşil (ilk çalışmada saate bağlı bir test hatası yakalandı ve düzeltildi) |
 | `main` dal koruması etkin | G-01 | ⏳ |
 | Düzeltmeler modül sahiplerince incelendi | G-03, G-04 | ⏳ |
 | E2E testleri CI'da | G-06 | ⏳ |

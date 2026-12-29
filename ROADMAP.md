@@ -71,7 +71,7 @@ Her görev için bir GitHub Issue açılır ve başlığa görev kodu yazılır 
 | Kod | Görev | Sorumlu | Bitirme kriteri | Durum |
 |---|---|---|---|---|
 | G-01 | `main` dal korumasını aç: PR zorunlu, 1 onay, CI geçmeden birleştirme yok, CODEOWNERS incelemesi zorunlu | Özlem | GitHub ayarlarında kural etkin; doğrudan push reddediliyor | ⏳ |
-| G-02 | Bu PR'daki CI'ın GitHub'da yeşil çalıştığını doğrula; Dependabot uyarılarını aç; `v0.2.0` etiketini oluştur | Özlem | CI yeşil, Dependabot açık, etiket var | ⏳ |
+| G-02 | Bu PR'daki CI'ın GitHub'da yeşil çalıştığını doğrula; Dependabot uyarılarını aç; `v0.2.0` etiketini oluştur | Özlem | CI yeşil, Dependabot açık, etiket var | 🔄 CI yeşil (PR #3); Dependabot ve etiket bekliyor |
 | G-03 | Ekran paylaşımı düzeltmesini incele (karşı taraf düşük bantta iken ekran görüntüsü gönderilmemesi) | Ediba | PR'da onay; `e2e/ekran-paylasimi.cjs` yerelde geçti | ⏳ |
 | G-04 | Koyu mod kontrast düzeltmesini incele (`/kvkk` başlıkları) | Yeşim | PR'da onay; `KOYU=1 node axe.cjs` yerelde 0 ihlal | ⏳ |
 
