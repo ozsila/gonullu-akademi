@@ -1,6 +1,7 @@
 # Kod sahipliği: bu alanlara dokunan PR'larda ilgili kişiden otomatik inceleme istenir.
 # Modül dağılımı ve gerekçesi: docs/TEAM.md. Dağılım değişirse önce TEAM.md, sonra bu dosya güncellenir.
-# Not: Bu dosyanın inceleme ZORUNLU kılması için GitHub'da main dal koruması açılmalıdır (ROADMAP.md, G-01).
+# Not: main dal koruması açıktır, ancak "Require review from Code Owners" bilinçli olarak kapalıdır: modül A'nın tek
+# sahibi PR'ı açan kişi olduğunda PR birleştirilemezdi. Bu dosya şimdilik inceleyicileri otomatik ekler.
 # Kural: GitHub'da son eşleşen satır geçerlidir; genel kurallar üstte, özel kurallar altta durur.
 
 # Varsayılan (aşağıda eşleşmeyen her dosya): proje sahibi

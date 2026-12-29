@@ -121,7 +121,7 @@ CI'daki veritabanı parolası (`gonullu_dev`), yalnızca her çalıştırmada s�
 * CI her PR'da `npm audit --omit=dev --audit-level=high` çalıştırır; yüksek veya kritik açık varsa CI kırmızı olur.
 * Son durum (29 Aralık 2026): sunucu ve istemcide **0 bilinen açık**.
 * Yeni bağımlılık eklemek PR açıklamasında gerekçelendirilir: neden gerekli, bakımı sürüyor mu, lisansı uygun mu.
-* **Henüz yok:** Otomatik bağımlılık güncelleme uyarıları (Dependabot). Görev: G-02.
+* GitHub'da Dependabot uyarıları, gizli bilgi taraması (secret scanning) ve gizli bilgi içeren gönderimin engellenmesi (push protection) açıktır (29.12.2026).
 
 ## 10. Yedekleme politikası
 
@@ -149,7 +149,7 @@ Bir güvenlik açığı bulduysanız (ekip üyesi veya dışarıdan):
 | Kritik ve yüksek açıkların düzeltilmesi | Mümkün olan en kısa sürede; düzeltme `guvenlik/` dalında, özel olarak | Modül sahibi |
 | Düzeltmenin CHANGELOG'a "Güvenlik" başlığıyla yazılması | Düzeltmeyle birlikte | PR sahibi |
 
-Not: GitHub'ın özel güvenlik bildirimi özelliğinin depo ayarlarında açılması gerekir (G-01 ile birlikte).
+GitHub'ın özel güvenlik bildirimi (Private vulnerability reporting) özelliği depoda açıktır (29.12.2026).
 
 ## 12. Gerçek güvenlik durumu
 
@@ -163,6 +163,7 @@ Not: GitHub'ın özel güvenlik bildirimi özelliğinin depo ayarlarında açıl
 * CSRF başlığı zorunluluğu (API testi).
 * Dosya imzası denetimi (API testi); özel dosyaların 404 döndüğü (Docker doğrulaması).
 * TLS 1.3 zorunluluğu, HSTS, CSP (Docker doğrulaması, 29 Aralık 2026).
+* `main` dal koruması: doğrudan gönderim reddediliyor; PR, 1 onay ve CI zorunlu (29 Aralık 2026'da denendi).
 * Bilinen açığı olan bağımlılık yok (npm audit, 29 Aralık 2026).
 
 ### 12.2 Uygulanmış ama bağımsız olarak doğrulanmamış
@@ -177,7 +178,6 @@ Not: GitHub'ın özel güvenlik bildirimi özelliğinin depo ayarlarında açıl
 * KVKK uyumunun hukuki incelemesi (G-08).
 * İki aşamalı doğrulama (G-17).
 * Zamanlanmış yedekleme ve geri yükleme tatbikatı (G-16).
-* GitHub'da dal koruması ve özel güvenlik bildirimi ayarı (G-01).
 
 ## 13. Bilinen riskler ve açık kararlar
 
@@ -187,6 +187,6 @@ Not: GitHub'ın özel güvenlik bildirimi özelliğinin depo ayarlarında açıl
 | R-2 | 2FA yok; kurum yöneticisi parolası ele geçirilirse kendi sevgi evinin öğrenci verisine erişilir | Yüksek | G-17 (pilot sonrası); pilot öncesi güçlü parola ve kısa oturum süresi önerilir |
 | R-3 | TURN sunucusu yok; bazı ağlarda görüntülü bağlantı kurulamaz | Orta (kullanılabilirlik) | G-12 |
 | R-4 | Kitap teslimatında, adres onaylandıktan sonra bağışçı kurumun teslim noktası e-postasını (`sorumlu_eposta`) görür | Düşük: kurum iletişim bilgisi, öğrenci bilgisi değil; tasarım gereği | Kabul edildi; G-08 hukuk incelemesinde teyit edilecek |
-| R-5 | `main` dalı korumasız; incelemesiz kod girebilir | Orta | G-01 |
+| R-5 | `main` dalı korumasız; incelemesiz kod girebilir | Orta | ✅ Kapatıldı (29.12.2026): dal koruması etkin, G-01 |
 | R-6 | Hukuki metinler taslak | Yüksek (yasal) | G-08 |
 | R-7 | Tek sunucu, otomatik yedek yok | Orta (veri kaybı) | G-16 |

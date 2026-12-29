@@ -123,7 +123,7 @@ altyapı: CI'a Playwright testlerini ekle
 7. Birleştirmeyi, onay alındıktan ve CI yeşil olduktan sonra **PR sahibi** yapar.
 8. PR küçük tutulur (önerilir: 400 satırdan az değişiklik). Büyük işler parçalara bölünür.
 
-> **Uygulama notu:** Kural 2, 3 ve 5'in GitHub tarafından zorlanması için depo ayarlarında `main` dal koruması açılmalıdır. Bu ayar yapılana kadar kurallar ekip sözüdür. Görev: [ROADMAP.md](ROADMAP.md) G-01.
+> **Uygulama notu:** Kural 2 ve 3, 29 Aralık 2026'dan beri GitHub dal korumasıyla (`main-koruma` kural seti) zorunlu tutulur; kuralı atlayabilen kimse yoktur. Kural 5 (proje sahibi onayı) şimdilik ekip sözüdür: tüm modüllere ikinci kod sahibi eklendiğinde "Require review from Code Owners" açılabilir.
 
 ## 5. Kod inceleme (code review)
 
