@@ -199,7 +199,8 @@ function Oda({ bilgi, yerelAkis, ayar, bitti }: { bilgi: OdaBilgi; yerelAkis: Me
 
   useEffect(() => {
     yerelAkis?.getVideoTracks().forEach((t) => (t.enabled = kamera && !dusukBant && !karsiMedya?.dusuk_bant));
-    ekranAkisi?.getVideoTracks().forEach((t) => (t.enabled = !dusukBant));
+    // Karşı taraf düşük bantta ise paylaşılan ekran da gönderilmez (kamerayla aynı kural)
+    ekranAkisi?.getVideoTracks().forEach((t) => (t.enabled = !dusukBant && !karsiMedya?.dusuk_bant));
     yerelAkis?.getAudioTracks().forEach((t) => (t.enabled = mikrofon));
     if (katildi && !gozlemci) {
       soket.emit('medya:durum', {
