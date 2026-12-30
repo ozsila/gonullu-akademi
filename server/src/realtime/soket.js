@@ -51,7 +51,10 @@ export function soketSunucusu(httpSunucu) {
   io.use(async (socket, next) => {
     try {
       const token = cerezOku(socket.handshake.headers.cookie, CEREZ_ADI);
-      const k = await tokendenKullanici(token);
+      let k = await tokendenKullanici(token);
+      // Çerez yoksa (site başka alan adında): /api/kimlik/soket-anahtari ile alınan kısa ömürlü anahtar
+      const anahtar = socket.handshake.auth?.anahtar;
+      if (!k && typeof anahtar === 'string' && anahtar.length < 2000) k = await tokendenKullanici(anahtar, { amac: 'soket' });
       if (!k) return next(new Error('OTURUM_GECERSIZ'));
       socket.data.kullanici = k;
       next();

@@ -13,6 +13,20 @@ export function tokenUret(kullanici) {
   );
 }
 
+/**
+ * Canlı oda (Socket.io) için kısa ömürlü bağlantı anahtarı. Site ve API ayrı alan adlarında
+ * çalıştığında (ör. Vercel + Render) oturum çerezi Socket.io sunucusuna gitmez; istemci bu anahtarı
+ * kendi alan adındaki /api üzerinden alıp bağlantı kurarken gönderir. Yalnızca soket bağlantısında
+ * geçerlidir; oturum çerezi yerine kullanılamaz (amac alanı denetlenir).
+ */
+export function soketAnahtariUret(kullanici) {
+  return jwt.sign(
+    { sub: String(kullanici.kullanici_id), rol: kullanici.rol_tipi, v: kullanici.token_surumu, amac: 'soket' },
+    config.jwtSecret,
+    { expiresIn: '2m', algorithm: 'HS256', issuer: 'gonullu-akademi' }
+  );
+}
+
 export function cerezAyarla(res, token) {
   res.cookie(CEREZ_ADI, token, {
     httpOnly: true,
@@ -27,8 +41,11 @@ export function cerezTemizle(res) {
   res.clearCookie(CEREZ_ADI, { httpOnly: true, secure: config.isProd, sameSite: 'strict', path: '/' });
 }
 
-/** Token'ı doğrular ve kullanıcıyı veritabanından (durum + sürüm kontrolüyle) yükler. */
-export async function tokendenKullanici(token) {
+/**
+ * Token'ı doğrular ve kullanıcıyı veritabanından (durum + sürüm kontrolüyle) yükler.
+ * amac: undefined = oturum tokenı, 'soket' = canlı oda bağlantı anahtarı. Biri diğerinin yerine geçemez.
+ */
+export async function tokendenKullanici(token, { amac } = {}) {
   if (!token) return null;
   let yuk;
   try {
@@ -36,6 +53,7 @@ export async function tokendenKullanici(token) {
   } catch {
     return null;
   }
+  if (yuk.amac !== amac) return null;
   const { rows } = await query(
     `SELECT k.kullanici_id, k.rol_tipi, k.kurum_id, k.ad_soyad, k.eposta, k.hesap_durumu, k.token_surumu
        FROM kullanicilar k WHERE k.kullanici_id = $1`,

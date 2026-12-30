@@ -25,7 +25,7 @@ import kurum from './routes/kurum.js';
 export function uygulamaOlustur() {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1); // Nginx arkasında gerçek istemci IP'si
+  app.set('trust proxy', config.trustProxy); // Vekil (Nginx / Vercel + Render) arkasında gerçek istemci IP'si
 
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-origin' } }));
   app.use(cors({ origin: config.istemciKokeni, credentials: true }));

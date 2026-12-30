@@ -54,6 +54,9 @@ export const config = {
   port: Number(env.PORT || 4000),
   // Geliştirmede yalnızca bu bilgisayardan erişilebilir; Docker/üretimde konteyner ağına açılır.
   host: env.HOST || (isProd ? '0.0.0.0' : '127.0.0.1'),
+  // Uygulamanın önündeki vekil (proxy) sayısı: Docker/Nginx = 1, Vercel + Render = 2.
+  // Doğru olmazsa hız sınırları tüm kullanıcıları tek IP sanar.
+  trustProxy: Number(env.TRUST_PROXY || 1),
   // Testler hiçbir zaman DATABASE_URL'e (geliştirme/üretim) bağlanmaz
   databaseUrl: isTest
     ? env.TEST_DATABASE_URL || 'postgres://gonullu:gonullu_dev@localhost:5432/gonullu_test'
