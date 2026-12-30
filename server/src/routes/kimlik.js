@@ -7,7 +7,7 @@ import { config } from '../config.js';
 import { query, tx } from '../db.js';
 import { sar, hata } from '../lib/hatalar.js';
 import { dogrula, v, BRANSLAR } from '../middleware/dogrulama.js';
-import { kimlikDogrula, tokenUret, cerezAyarla, cerezTemizle, tokendenKullanici, CEREZ_ADI } from '../middleware/kimlik.js';
+import { kimlikDogrula, tokenUret, cerezAyarla, cerezTemizle, tokendenKullanici, soketAnahtariUret, CEREZ_ADI } from '../middleware/kimlik.js';
 import { denetimKaydi } from '../lib/denetim.js';
 import { bildir, cokluBildir, kurumYoneticileri } from '../lib/bildirim.js';
 import { epostaGonder } from '../lib/eposta.js';
@@ -264,6 +264,12 @@ router.get('/oturum', sar(async (req, res) => {
   }
   res.json({ kullanici: await kullaniciOzeti(k.kullanici_id), oturum_bitis: k.tokenBitis });
 }));
+
+// Canlı oda bağlantısı için 2 dakikalık anahtar (site ve API ayrı alan adlarındaysa kullanılır)
+router.get('/soket-anahtari', kimlikDogrula, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ anahtar: soketAnahtariUret(req.kullanici) });
+});
 
 router.get('/ben', kimlikDogrula, sar(async (req, res) => {
   res.json({ kullanici: await kullaniciOzeti(req.kullanici.kullanici_id), oturum_bitis: req.kullanici.tokenBitis });

@@ -158,6 +158,32 @@ certbot renew --webroot -w /var/lib/docker/volumes/gonullu-akademi_certbot-webro
 
 **E-posta:** `SMTP_*` boşsa e-postalar (şifre sıfırlama, onay bildirimleri) gönderilmez, yalnızca sunucu günlüğüne yazılır.
 
+## Alternatif yayın: Vercel (site) + Render (API ve veritabanı)
+
+Vercel yalnızca siteyi (`client`) barındırır. Canlı etüt odası sürekli açık bağlantı (Socket.io), dosya yükleme ve dakikalık görevler gerektirdiği için API (`server`) ve PostgreSQL **Render**'da çalışır.
+
+* Vercel, `/api` ve `/uploads` isteklerini Render'a aktarır (`client/vercel.json`). Oturum çerezi sitenin kendi alan adında kalır.
+* Canlı oda bağlantısı Vercel'den geçemez; doğrudan Render'a gider ve `/api/kimlik/soket-anahtari` ile alınan **2 dakikalık** bir anahtarla doğrulanır. Bu anahtar oturum çerezi yerine kullanılamaz.
+
+**Render – PostgreSQL:** New → Postgres. Oluşunca **Internal Database URL** değerini kopyalayın.
+
+**Render – Web Service** (GitHub deposuna bağlanarak):
+
+| Ayar | Değer |
+|---|---|
+| Name | `gonullu-akademi-api` (adres `https://gonullu-akademi-api.onrender.com` olur; farklı olursa `client/vercel.json` içindeki adres güncellenmelidir) |
+| Root Directory | `server` |
+| Build Command | `npm ci` |
+| Start Command | `node src/index.js` |
+| Health Check Path | `/api/saglik` |
+| Disk | Mount path `/var/data` (kitap fotoğrafları ve eğitmen belgeleri için kalıcı disk; ücretsiz planda yoktur) |
+
+Ortam değişkenleri: `NODE_ENV=production`, `NODE_VERSION=22`, `DATABASE_URL=<Internal Database URL>`, `JWT_SECRET=<openssl rand -base64 48>`, `TRUST_PROXY=2`, `UPLOAD_DIR=/var/data/uploads`, `CLIENT_ORIGIN=https://<vercel-adresi>`, `APP_URL=https://<vercel-adresi>`, `DEMO_MODE=false`.
+
+**Vercel:** Add New → Project → depoyu seçin. **Root Directory: `client`**. Ortam değişkeni: `VITE_SOKET_URL=https://gonullu-akademi-api.onrender.com`. Deploy.
+
+**Farklar (Docker kurulumuna göre):** TLS sürümünü Vercel ve Render belirler (TLS 1.2 de kabul edilir; Docker kurulumundaki "yalnızca TLS 1.3" burada uygulanamaz). Yedekleme ve kurum onay komutu Render'ın Shell ekranından çalıştırılır (`npm run kurum:onayla -- <eposta>`).
+
 ## Hesap onay süreçleri
 
 Hiçbir hesap, gerçek doğrulama yapılmadan onaylanmış gibi gösterilmez.

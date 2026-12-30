@@ -10,6 +10,11 @@ Kural: Her PR, kendi değişikliğini "Yayımlanmadı" bölümüne ekler ([RULES
 
 ## [Yayımlanmadı]
 
+### Eklendi
+- Vercel (site) + Render (API, PostgreSQL) ile yayın desteği: `client/vercel.json`, README'de kurulum adımları.
+- Canlı oda için kısa ömürlü bağlantı anahtarı (`GET /api/kimlik/soket-anahtari`, 2 dakika). Site ve API ayrı alan adlarında çalışırken Socket.io bu anahtarla doğrulanır; anahtar oturum çerezi yerine, oturum tokenı da anahtar yerine kullanılamaz (testli).
+- `TRUST_PROXY` ortam değişkeni (varsayılan 1; Vercel + Render için 2) ve istemcide `VITE_SOKET_URL`.
+
 ## [0.2.0] – 2026-12-29
 
 Ekip özellikleri, bu özelliklerin incelenmesi ve ekip kural seti.

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { io as istemci } from 'socket.io-client';
+import request from 'supertest';
 import { pool, query } from '../src/db.js';
 import { mesajiDenetle } from '../src/lib/mesajFiltresi.js';
 import { oturumBitir } from '../src/lib/etut.js';
@@ -40,6 +41,26 @@ describe('Canlı etüt odası (Socket.io)', () => {
 
   it('kimliksiz bağlantı reddedilir', async () => {
     await expect(baglan('ga_oturum=gecersiz')).rejects.toThrow();
+  });
+
+  it('site ayrı alan adındayken: kısa ömürlü anahtarla çerezsiz bağlanılır; anahtar oturum yerine geçmez', async () => {
+    expect((await request(s.app).get('/api/kimlik/soket-anahtari')).status).toBe(401);
+    const r = await request(s.app).get('/api/kimlik/soket-anahtari').set('Cookie', cerezler.ogr);
+    expect(r.status).toBe(200);
+    expect(r.headers['cache-control']).toBe('no-store');
+    const anahtarla = (auth) => new Promise((coz, red) => {
+      const c = istemci(`http://localhost:${s.port}`, { auth, transports: ['websocket'], forceNew: true });
+      c.on('connect', () => coz(c));
+      c.on('connect_error', red);
+    });
+    const c = await anahtarla({ anahtar: r.body.anahtar });
+    expect(c.connected).toBe(true);
+    c.close();
+    await expect(anahtarla({ anahtar: 'sahte.anahtar.degeri' })).rejects.toThrow();
+    // Bağlantı anahtarı oturum çerezi olarak kullanılamaz
+    expect((await request(s.app).get('/api/kimlik/ben').set('Cookie', `ga_oturum=${r.body.anahtar}`)).status).toBe(401);
+    // Oturum tokenı da bağlantı anahtarı olarak kabul edilmez
+    await expect(anahtarla({ anahtar: cerezler.ogr.split('=')[1] })).rejects.toThrow();
   });
 
   it('“Derse Katıl” ile 60:00 geri sayım başlar ve sunucu bitiş zamanını belirler', async () => {
